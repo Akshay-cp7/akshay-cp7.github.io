@@ -10,12 +10,12 @@
 <meta property="og:title" content="Turn a photo into a cross stitch pattern">
 <meta property="og:description" content="Real DMC threads, skein counts and a printable PDF chart, made on your phone.">
 <meta property="og:url" content="https://akshaycp.com/apps/cross-stitch-pattern-maker/">
-<meta property="og:image" content="https://akshaycp.com/apps/cross-stitch-pattern-maker/shot1.webp">
-<meta name="theme-color" content="#f3ede2">
+<meta property="og:image" content="https://akshaycp.com/apps/cross-stitch-pattern-maker/stitched.webp">
+<meta name="theme-color" content="#f1e9dc">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../app.css">
 <script type="application/ld+json">
 {
@@ -39,7 +39,7 @@
         { "@type": "Question", "name": "How many skeins of each colour do I need?",
           "acceptedAnswer": { "@type": "Answer", "text": "The thread list counts the stitches for every colour and works out the skeins to buy for your fabric count, 11, 14, 16 or 18." } },
         { "@type": "Question", "name": "What size will my finished cross stitch be?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Divide the stitches across by the fabric count. A 140 stitch wide pattern on 14 count Aida is 10 inches wide. The app shows the finished size for each count." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Divide the stitches across by the fabric count to get inches. A 140 stitch wide pattern on 14 count Aida is 10 inches wide." } },
         { "@type": "Question", "name": "Is it free?",
           "acceptedAnswer": { "@type": "Answer", "text": "Making patterns and printable PDFs is free. Pro adds live stitch tracking while you sew." } }
       ]
@@ -49,89 +49,267 @@
 </script>
 <style>
 :root {
-  --paper: #f3ede2; --card: #fbf8f2; --ink: #2a2320; --soft: #6c6058; --line: #e2d8c8;
-  --accent: #b51f2e; --accent-ink: #ffffff;
+  --paper: #f1e9dc; --card: #fbf7f0; --ink: #2b211d; --soft: #6f6157; --line: #e0d3c0;
+  --accent: #b3202f; --accent-ink: #fff; --wood: #c9965b; --wood2: #a8743f; --thread: #b3202f;
   --head-font: "Fraunces", Georgia, serif; --body-font: "Figtree", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #1c1816; --card: #26201d; --ink: #f1e9df; --soft: #b5a89c; --line: #3a312c; --accent: #e0505c;
-  }
+/* Aida cloth: a soft woven grid over linen */
+body {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.55) 0 1.2px, transparent 1.6px) 0 0 / 9px 9px,
+    linear-gradient(rgba(120,95,60,.06) 1px, transparent 1px) 0 0 / 9px 9px,
+    linear-gradient(90deg, rgba(120,95,60,.06) 1px, transparent 1px) 0 0 / 9px 9px,
+    var(--paper);
 }
-.sizes { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
-.sizes th, .sizes td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
-.sizes th { font-weight: 600; }
-.table-wrap { overflow-x: auto; }
+.sec h2, .hero h1 { font-weight: 700; }
+.sec h2 em, .hero h1 em { font-style: italic; font-weight: 500; color: var(--accent); }
+.stitchline { height: 0; border-top: 2.5px dashed var(--thread); opacity: .55; margin: 0; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 40px 0 96px; }
+.hero h1 { font-size: clamp(40px, 6vw, 74px); line-height: 1.02; letter-spacing: -0.025em; margin: 18px 0 22px; }
+.hero .lead { font-size: 20px; color: var(--soft); max-width: 30em; margin-bottom: 30px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 8px; font-size: 14px; font-weight: 600; }
+.chip i { width: 22px; height: 22px; border-radius: 50%; background: var(--thread); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 13px; }
+
+/* Embroidery hoop with before/after */
+.hoopwrap { position: relative; display: flex; justify-content: center; }
+.hoop { --s: min(500px, 86vw); width: var(--s); height: var(--s); border-radius: 50%; position: relative;
+  padding: calc(var(--s) * .045);
+  background: radial-gradient(circle, transparent 66%, rgba(0,0,0,.08) 70%), linear-gradient(135deg, #ddb07a, var(--wood) 40%, var(--wood2) 75%, #8e5f31);
+  box-shadow: 0 34px 60px -24px rgba(70,40,10,.45), inset 0 2px 3px rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.25); }
+.hoop::before { content: ""; position: absolute; left: 50%; top: calc(var(--s) * -.055); width: calc(var(--s) * .12); height: calc(var(--s) * .09); transform: translateX(-50%);
+  background: linear-gradient(#e1b582, #a8743f); border-radius: 8px 8px 4px 4px; box-shadow: 0 4px 8px rgba(0,0,0,.2), inset 0 1px 2px rgba(255,255,255,.5); }
+.hoop::after { content: ""; position: absolute; left: 50%; top: calc(var(--s) * -.075); width: calc(var(--s) * .03); height: calc(var(--s) * .04); transform: translateX(-50%); background: linear-gradient(#d8d8d8, #8c8c8c); border-radius: 3px; }
+.ba { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  box-shadow: inset 0 0 0 4px rgba(0,0,0,.08), inset 0 0 30px rgba(0,0,0,.15); }
+.ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ba .after { clip-path: inset(0 0 0 var(--x, 50%)); }
+.ba .bar { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 0; border-left: 3px dashed #fff; filter: drop-shadow(0 0 3px rgba(0,0,0,.4)); }
+.ba .knob { position: absolute; top: 50%; left: var(--x, 50%); transform: translate(-50%, -50%); width: 50px; height: 50px; border-radius: 50%; background: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.3); display: grid; place-items: center; }
+.ba .knob svg { width: 26px; height: 26px; stroke: var(--accent); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ba .lbl { position: absolute; bottom: 18%; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.92); color: var(--ink); padding: 5px 10px; border-radius: 999px; }
+.ba .lbl.l { left: 16%; } .ba .lbl.r { right: 16%; }
+.hint { position: absolute; bottom: -38px; left: 0; right: 0; text-align: center; font-size: 14px; color: var(--soft); font-family: var(--head-font); font-style: italic; }
+.hint::before { content: "↔ "; font-style: normal; }
+
+/* Steps along a thread */
+.thread-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 56px; }
+.thread-steps::before { content: ""; position: absolute; left: 5%; right: 5%; top: 27px; border-top: 2.5px dashed var(--thread); opacity: .5; }
+.ts { position: relative; }
+.ts .x { width: 56px; height: 56px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); display: grid; place-items: center; margin-bottom: 18px; position: relative; z-index: 1; font-family: var(--head-font); font-weight: 700; font-size: 22px; color: var(--accent); box-shadow: 0 4px 12px rgba(80,50,20,.08); }
+.ts h3 { font-size: 21px; margin-bottom: 6px; }
+.ts p { color: var(--soft); font-size: 16px; }
+
+/* Paper sheets for the PDF */
+.sheets { position: relative; width: 340px; height: 440px; }
+.sheets img { position: absolute; width: 270px; aspect-ratio: 1 / 1.414; object-fit: cover; object-position: top; background: #fff; border-radius: 4px; box-shadow: 0 20px 40px -14px rgba(60,40,20,.4), 0 2px 6px rgba(60,40,20,.12); }
+.sheets img:first-child { left: 0; top: 30px; transform: rotate(-6deg); }
+.sheets img:last-child { right: 0; top: 0; transform: rotate(4deg); }
+
+/* Size calculator */
+.calc { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 30px; }
+.panel label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+.panel .inrow { display: flex; gap: 12px; margin-bottom: 22px; }
+.panel input[type=number] { width: 100%; font: 600 22px var(--body-font); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.panel input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.counts button { font: 600 15px var(--body-font); padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+.counts button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.result { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 18px; }
+.fabric { position: relative; background:
+    linear-gradient(rgba(120,95,60,.18) 1px, transparent 1px) 0 0 / 10px 10px,
+    linear-gradient(90deg, rgba(120,95,60,.18) 1px, transparent 1px) 0 0 / 10px 10px, #fffdf8;
+  border: 2px dashed var(--thread); border-radius: 4px; transition: width .3s ease, height .3s ease; max-width: 100%; }
+.result .big { font-family: var(--head-font); font-size: clamp(30px, 4vw, 42px); font-weight: 700; line-height: 1.1; }
+.result .small { color: var(--soft); font-size: 16px; }
+
+/* Crochet ribbon */
+.crochet { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; background: var(--ink); color: #f6efe4; border-radius: 28px; padding: 36px 40px; margin-top: 8px; }
+.crochet .hook { width: 76px; height: 76px; border-radius: 22px; background: rgba(255,255,255,.08); display: grid; place-items: center; }
+.crochet .hook svg { width: 40px; height: 40px; stroke: #f0c27a; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.crochet h3 { font-size: 26px; margin-bottom: 6px; }
+.crochet p { color: #cfc2b2; font-size: 17px; }
+
+/* Final */
+.final { text-align: center; padding: 96px 20px 72px; }
+.final h2 { font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 auto 26px; max-width: 14em; }
+.final .btns { justify-content: center; }
+.final .sig { margin: 0 auto 30px; width: 120px; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 16px 0 88px; gap: 48px; }
+  .thread-steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .thread-steps::before { left: 27px; right: auto; top: 10px; bottom: 10px; border-top: 0; border-left: 2.5px dashed var(--thread); }
+  .ts { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 18px; }
+  .ts .x { margin: 0; }
+  .calc { grid-template-columns: minmax(0, 1fr); }
+  .sheets { width: 290px; height: 380px; }
+  .sheets img { width: 220px; }
+  .crochet { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; }
+}
 </style>
 </head>
 <body>
-<header class="top wrap"><a href="/">akshaycp.com</a> / apps</header>
 
-<main class="wrap">
+<div class="wrap">
+  <nav class="topbar">
+    <span class="mini"><img src="icon.webp" alt="" width="30" height="30">Cross Stitch Pattern Maker</span>
+    <a href="/">akshaycp.com</a>
+  </nav>
+
   <div class="hero">
     <div>
-      <div class="app-id"><img src="icon.webp" alt="Cross Stitch Pattern Maker icon" width="56" height="56">Cross Stitch Pattern Maker</div>
-      <h1>Turn any photo into a cross stitch pattern</h1>
-      <p class="lead">Your pet, your wedding photo, your grandmother's house. Pick the picture and get a chart you can actually sew, with every square a real DMC thread you can buy in any craft shop.</p>
+      <span class="chip"><i>✕</i>Real DMC threads, printable PDF</span>
+      <h1>Your photo, <em>ready to stitch.</em></h1>
+      <p class="lead">Your pet, your wedding day, your grandmother's house. Pick the picture and get a chart you can actually sew, where every square is a DMC thread you can buy in any craft shop.</p>
       <div class="btns">
         <a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.cross_stitch&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Dcross_stitch_page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a>
       </div>
-      <p class="note">Making patterns and printing the PDF is free.</p>
+      <p class="fine">Making patterns and printing the PDF is free.</p>
     </div>
-    <div class="shots"><img src="shot1.webp" alt="A photo turned into stitches on Aida" width="540" height="960"></div>
+    <div class="hoopwrap">
+      <div class="hoop">
+        <div class="ba" id="ba" role="slider" tabindex="0" aria-label="Drag to compare the photo and the stitched pattern" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img src="photo.webp" alt="The original photo of a ginger cat" width="900" height="900">
+          <img class="after" src="stitched.webp" alt="The same cat as a cross stitch pattern" width="900" height="900">
+          <span class="lbl l">Photo</span><span class="lbl r">Stitched</span>
+          <div class="bar"></div>
+          <div class="knob"><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></div>
+        </div>
+      </div>
+      <div class="hint">drag across the hoop</div>
+    </div>
   </div>
+</div>
 
-  <section>
-    <h2>How to make a pattern from a photo</h2>
-    <ol class="steps">
-      <li>Pick a photo or take a new one. Crop to the part you love. Faces and pets work best when they fill the frame.</li>
-      <li>Choose how many stitches across. 80 to 150 is a good range for a first piece.</li>
-      <li>Choose how many colours. Fewer colours means fewer thread changes and a calmer pattern.</li>
-      <li>Look at it three ways: as finished stitches on Aida, as flat colour, or as the symbol chart.</li>
-      <li>Fix anything by hand. Draw, fill and erase stitches, or swap a thread for another DMC colour.</li>
-      <li>Save the PDF and print it.</li>
-    </ol>
-    <div class="shots"><img src="shot2.webp" alt="Symbol chart with bold lines every ten squares" width="540" height="960" loading="lazy"><img src="shot3.webp" alt="Thread list with DMC numbers and skeins" width="540" height="960" loading="lazy"><img src="shot4.webp" alt="Printable PDF pattern" width="540" height="960" loading="lazy"></div>
-  </section>
-
-  <section>
-    <h2>How big will it be?</h2>
-    <p>Finished width is the stitches across divided by your fabric count. Here is a 120 by 120 stitch pattern on common Aida:</p>
-    <div class="table-wrap">
-      <table class="sizes">
-        <tr><th>Fabric</th><th>Finished size</th></tr>
-        <tr><td>11 count</td><td>10.9 in, 27.7 cm square</td></tr>
-        <tr><td>14 count</td><td>8.6 in, 21.8 cm square</td></tr>
-        <tr><td>16 count</td><td>7.5 in, 19.1 cm square</td></tr>
-        <tr><td>18 count</td><td>6.7 in, 16.9 cm square</td></tr>
-      </table>
-    </div>
-    <p>The app shows this for your own pattern, and the skeins to buy for each count.</p>
-  </section>
-
-  <section>
-    <h2>What you get</h2>
-    <div class="grid">
-      <div class="card"><h3>Real DMC threads</h3><p>Every colour is a DMC stranded cotton with its number, name and symbol. Greys stay grey, not brown or blue.</p></div>
-      <div class="card"><h3>A shopping list</h3><p>Stitches per colour and how many skeins to buy for your fabric.</p></div>
-      <div class="card"><h3>A real printed pattern</h3><p>Cover, thread key, page map and the chart split over as many pages as it needs.</p></div>
-      <div class="card"><h3>Crochet too</h3><p>The same photo as a C2C, single crochet or tapestry crochet graph with written rows.</p></div>
+<main>
+  <section class="sec" style="padding-top:24px">
+    <div class="wrap">
+      <span class="eyebrow">How to make a pattern from a photo</span>
+      <h2>Four steps from your camera roll <em>to the hoop.</em></h2>
+      <div class="thread-steps">
+        <div class="ts"><div class="x">1</div><div><h3>Pick a photo</h3><p>Crop to the part you love. Pets and faces work best when they fill the frame.</p></div></div>
+        <div class="ts"><div class="x">2</div><div><h3>Choose the size</h3><p>Stitches across and number of colours. 80 to 150 wide is a good first piece.</p></div></div>
+        <div class="ts"><div class="x">3</div><div><h3>Make it yours</h3><p>Draw, fill or erase stitches, swap a thread, merge two that look alike.</p></div></div>
+        <div class="ts"><div class="x">4</div><div><h3>Print the PDF</h3><p>Cover, thread key, page map and the chart over as many pages as it needs.</p></div></div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Questions</h2>
-    <details><summary>Which photos make the best patterns?</summary><p>A clear subject that fills the frame, with good light and not too much background. Busy backgrounds turn into lots of lone stitches, so crop close.</p></details>
-    <details><summary>Can I change a colour I don't like?</summary><p>Yes. Swap any thread for another DMC colour, or merge two that look alike into one.</p></details>
-    <details><summary>What does Pro add?</summary><p>Live stitch tracking. Tap stitches or whole blocks as you sew, see what is left of each thread, and pick up where you stopped.</p></details>
+  <section class="sec">
+    <div class="wrap">
+      <div class="rows" style="margin-top:0">
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="chart.webp" alt="Symbol chart with DMC colours" width="540" height="1200" loading="lazy"></div></div>
+          <div><span class="eyebrow">Three ways to look</span><h3>Stitches, flat colour, or the symbol chart</h3><p>See it as finished stitches on Aida before you buy a single skein. Then switch to the chart, with a symbol in every square and bold lines every ten, the way printed patterns have always looked.</p></div>
+        </div>
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="threads.webp" alt="Thread list with DMC numbers and skeins" width="540" height="1200" loading="lazy"></div></div>
+          <div><span class="eyebrow">Know what to buy</span><h3>A shopping list, not a guess</h3><p>Every colour is a real DMC stranded cotton, with its number, name and how many stitches it covers. The app works out the skeins for your fabric count.</p>
+            <ul><li>Greys stay grey, not brown or blue</li><li>A colour is dropped rather than filled with a bad match</li><li>Copy the list straight into a message to the shop</li></ul></div>
+        </div>
+        <div class="row">
+          <div class="pic"><div class="sheets"><img src="pdf_cover.webp" alt="PDF pattern cover" width="600" height="848" loading="lazy"><img src="pdf_chart.webp" alt="PDF chart page" width="600" height="848" loading="lazy"></div></div>
+          <div><span class="eyebrow">A real printed pattern</span><h3>Print it, or send it to the print shop</h3><p>The PDF has a cover, the thread key with symbols and skeins, a page map, and a chart split into pages of whole tens so you never lose your place across a page edge.</p></div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <div class="cta">
-    <h2>Start your first pattern</h2>
+  <section class="sec" style="padding-top:24px">
+    <div class="wrap">
+      <span class="eyebrow">How big will it be?</span>
+      <h2>Work out the finished size <em>before you cut the fabric.</em></h2>
+      <p class="intro">Width in inches is stitches across divided by your fabric count. Try your own numbers.</p>
+      <div class="calc">
+        <div class="panel">
+          <div class="inrow">
+            <div style="flex:1"><label for="w">Stitches across</label><input id="w" type="number" min="10" max="600" value="120" inputmode="numeric"></div>
+            <div style="flex:1"><label for="h">Stitches down</label><input id="h" type="number" min="10" max="600" value="120" inputmode="numeric"></div>
+          </div>
+          <label>Fabric count</label>
+          <div class="counts" id="counts">
+            <button type="button" data-c="11" aria-pressed="false">11</button>
+            <button type="button" data-c="14" aria-pressed="true">14</button>
+            <button type="button" data-c="16" aria-pressed="false">16</button>
+            <button type="button" data-c="18" aria-pressed="false">18</button>
+          </div>
+        </div>
+        <div class="panel result">
+          <div class="fabric" id="fab" aria-hidden="true"></div>
+          <div><div class="big" id="out">8.6 × 8.6 in</div><div class="small" id="out2">21.8 × 21.8 cm on 14 count Aida</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:24px">
+    <div class="wrap">
+      <div class="crochet">
+        <div class="hook"><svg viewBox="0 0 24 24"><path d="M7 21L17.5 6.5a2.6 2.6 0 1 0-3.8-.6l1 1"/></svg></div>
+        <div><h3>Crochet too</h3><p>Turn the same photo into a C2C, single crochet or tapestry crochet graph, with written rows you can follow one by one.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:24px">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">Questions</span><h2>Good to know</h2></div>
+      <div class="faq">
+        <details><summary>Which photos make the best patterns?</summary><p>A clear subject that fills the frame, in good light, without a busy background. Busy backgrounds turn into lots of lone stitches, so crop close.</p></details>
+        <details><summary>Can I change a colour I don't like?</summary><p>Yes. Swap any thread for another DMC colour, or merge two that look alike into one.</p></details>
+        <details><summary>Is it really free?</summary><p>Making patterns, editing them and printing the PDF is free. Pro adds live stitch tracking: tap stitches or whole blocks as you sew, see what is left of each thread, and pick up where you stopped.</p></details>
+        <details><summary>Does it work for crochet?</summary><p>Yes. C2C, single crochet and tapestry crochet graphs with written rows.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="final">
+    <svg class="sig" viewBox="0 0 120 24" aria-hidden="true"><g stroke="#b3202f" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l16 16M20 4L4 20M36 4l16 16M52 4L36 20M68 4l16 16M84 4L68 20M100 4l16 16M116 4l-16 16"/></g></svg>
+    <h2>Start your first pattern <em style="font-style:italic;font-weight:500;color:var(--accent)">tonight.</em></h2>
     <div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.cross_stitch&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Dcross_stitch_page_bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a></div>
   </div>
 </main>
 
-<footer class="wrap">Made by <a href="/">Akshay CP</a>. <a href="/privacypolicy/cross-stitch/">Privacy policy</a>. DMC is a trademark of its owner; this app is not made by or linked to DMC.</footer>
+<footer class="wrap">Made by <a href="/">Akshay CP</a> · <a href="/privacypolicy/cross-stitch/">Privacy policy</a> · DMC is a trademark of its owner. This app is not made by or linked to DMC.</footer>
+
+<script>
+(function () {
+  var ba = document.getElementById('ba');
+  function set(p) { p = Math.max(0, Math.min(100, p)); ba.style.setProperty('--x', p + '%'); ba.setAttribute('aria-valuenow', Math.round(p)); }
+  function fromEvent(e) { var r = ba.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); }
+  var down = false;
+  ba.addEventListener('pointerdown', function (e) { down = true; ba.setPointerCapture(e.pointerId); fromEvent(e); });
+  ba.addEventListener('pointermove', function (e) { if (down) fromEvent(e); });
+  ba.addEventListener('pointerup', function () { down = false; });
+  ba.addEventListener('pointercancel', function () { down = false; });
+  ba.addEventListener('keydown', function (e) {
+    var v = parseFloat(ba.getAttribute('aria-valuenow'));
+    if (e.key === 'ArrowLeft') { set(v - 5); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { set(v + 5); e.preventDefault(); }
+  });
+
+  var w = document.getElementById('w'), h = document.getElementById('h'), fab = document.getElementById('fab');
+  var out = document.getElementById('out'), out2 = document.getElementById('out2'), count = 14;
+  function calc() {
+    var sw = Math.max(1, +w.value || 0), sh = Math.max(1, +h.value || 0);
+    var iw = sw / count, ih = sh / count;
+    out.textContent = iw.toFixed(1) + ' × ' + ih.toFixed(1) + ' in';
+    out2.textContent = (iw * 2.54).toFixed(1) + ' × ' + (ih * 2.54).toFixed(1) + ' cm on ' + count + ' count Aida';
+    var scale = 150 / Math.max(iw, ih, 6);
+    fab.style.width = Math.round(iw * scale) + 'px';
+    fab.style.height = Math.round(ih * scale) + 'px';
+  }
+  document.getElementById('counts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    count = +b.dataset.c;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    calc();
+  });
+  w.addEventListener('input', calc); h.addEventListener('input', calc); calc();
+})();
+</script>
 </body>
 </html>

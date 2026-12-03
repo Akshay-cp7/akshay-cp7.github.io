@@ -10,9 +10,13 @@
 <meta property="og:title" content="Open your scan CD on your phone">
 <meta property="og:description" content="Free DICOM viewer for Android. CT, MRI, X ray and ultrasound. Private, nothing uploaded.">
 <meta property="og:url" content="https://akshaycp.com/apps/dicom-viewer/">
-<meta property="og:image" content="https://akshaycp.com/apps/dicom-viewer/shot1.webp">
-<meta name="theme-color" content="#10161c">
+<meta property="og:image" content="https://akshaycp.com/apps/dicom-viewer/3_slices.webp">
+<meta name="theme-color" content="#071015">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../app.css">
 <script type="application/ld+json">
 {
@@ -32,9 +36,9 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How do I open a DICOM CD on my phone?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Copy the CD to a USB stick or a ZIP on a computer, then open that folder or ZIP in DICOM Viewer on your Android phone. The app finds every scan inside and groups it by study and series." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Copy the CD to a USB stick or a ZIP on any computer, then open that folder or ZIP in DICOM Viewer on your Android phone. The app finds every scan inside and groups it by study and series." } },
         { "@type": "Question", "name": "Why won't my DCM files open in other viewers?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Most hospital CDs store images compressed with JPEG, JPEG Lossless, JPEG 2000 or JPEG LS. Many phone viewers cannot decode these and show a black or blank image. DICOM Viewer decodes all of them on the phone." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Most hospital CDs store images compressed with JPEG Lossless, JPEG 2000, JPEG LS or RLE. Many phone viewers cannot decode these and show a black or blank image. DICOM Viewer decodes all of them on the phone." } },
         { "@type": "Question", "name": "Are my scans uploaded anywhere?",
           "acceptedAnswer": { "@type": "Answer", "text": "No. Everything is read on your phone. There is no account and nothing is sent to a server." } },
         { "@type": "Question", "name": "Can I use it to diagnose?",
@@ -46,77 +50,229 @@
 </script>
 <style>
 :root {
-  --paper: #f4f7f8; --card: #ffffff; --ink: #10161c; --soft: #56636e; --line: #dce4e8;
-  --accent: #14b8a6; --accent-ink: #062521;
+  --paper: #071015; --card: #0d1a21; --card2: #10212a; --ink: #e9f1f4; --soft: #93a6b0; --line: #1b2e38;
+  --accent: #2dd4bf; --accent-ink: #04211d; --mono: "JetBrains Mono", ui-monospace, monospace;
+  --head-font: "Manrope", system-ui, sans-serif; --body-font: "Manrope", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #0d1318; --card: #151e25; --ink: #e8eef2; --soft: #98a7b3; --line: #22303a;
-  }
+body { background: var(--paper); }
+
+/* Hero */
+.hero-wrap { position: relative; overflow: hidden;
+  background:
+    radial-gradient(900px 520px at 78% 30%, rgba(45,212,191,.16), transparent 60%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--paper);
 }
-.kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.hero-wrap::after { content: ""; position: absolute; inset: auto 0 0 0; height: 140px; background: linear-gradient(transparent, var(--paper)); pointer-events: none; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; padding: 48px 0 110px; position: relative; z-index: 1; }
+.tag { display: inline-flex; gap: 8px; align-items: center; font: 500 13px var(--mono); color: var(--accent); background: rgba(45,212,191,.08); border: 1px solid rgba(45,212,191,.22); padding: 7px 12px; border-radius: 999px; }
+.tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.hero h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1; letter-spacing: -0.035em; font-weight: 800; margin: 24px 0 22px; }
+.hero h1 span { color: var(--accent); }
+.hero .lead { font-size: 20px; color: var(--soft); max-width: 31em; margin-bottom: 32px; }
+.hero .lead b { color: var(--ink); font-weight: 600; }
+
+.stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 600px; }
+.disc { position: absolute; width: 400px; height: 400px; border-radius: 50%; left: -10px; top: 70px;
+  background:
+    radial-gradient(circle, var(--paper) 0 13%, #9fb3bd 13.5% 15%, transparent 15.5%),
+    conic-gradient(from 30deg, #b9e6ef, #e7d1f3, #f6e7b8, #c2f0dc, #b5d0f6, #f2c9e0, #b9e6ef);
+  opacity: .9; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: spin 40s linear infinite; }
+.disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, transparent 30%, rgba(7,16,21,.25) 70%, rgba(7,16,21,.55)); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stage .phone { position: relative; z-index: 2; width: 290px; transform: translateX(70px) rotate(3deg); }
+.readout { position: absolute; z-index: 3; font: 500 12px/1.5 var(--mono); color: var(--accent); background: rgba(7,16,21,.86); border: 1px solid rgba(45,212,191,.3); border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); }
+.readout.a { right: -6px; top: 92px; }
+.readout.b { left: 14px; bottom: 70px; }
+.readout b { color: var(--ink); font-weight: 500; }
+
+/* Three steps */
+.steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 48px; counter-reset: s; }
+.step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 30px 26px 28px; }
+.step .ico { width: 58px; height: 58px; border-radius: 16px; background: rgba(45,212,191,.1); display: grid; place-items: center; margin-bottom: 22px; }
+.step .ico svg { width: 30px; height: 30px; stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.step .n { position: absolute; right: 24px; top: 24px; font: 500 13px var(--mono); color: var(--soft); }
+.step h3 { font-size: 21px; margin-bottom: 8px; }
+.step p { color: var(--soft); font-size: 16px; }
+.step:not(:last-child)::after { content: ""; position: absolute; right: -14px; top: 54px; width: 10px; height: 10px; border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); transform: rotate(45deg); z-index: 2; }
+.tipline { margin-top: 22px; color: var(--soft); font-size: 16px; }
+.tipline code { font-family: var(--mono); color: var(--ink); background: var(--card2); padding: 2px 7px; border-radius: 6px; font-size: 14px; }
+
+/* Black vs decoded */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 52px; }
+.pane { border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--line); }
+.pane .img { aspect-ratio: 1; position: relative; background: #000; }
+.pane .img img { width: 100%; height: 100%; object-fit: cover; }
+.pane .img .empty { position: absolute; inset: 0; display: grid; place-items: center; font: 500 13px var(--mono); color: #3d4b52; }
+.pane .img .hud { position: absolute; left: 14px; top: 12px; font: 500 11px/1.5 var(--mono); color: rgba(233,241,244,.65); }
+.pane .cap { padding: 20px 22px 22px; display: flex; gap: 14px; align-items: flex-start; }
+.pane .cap .mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; font-size: 14px; }
+.pane.bad .mark { background: rgba(248,113,113,.14); color: #f87171; }
+.pane.good .mark { background: rgba(45,212,191,.16); color: var(--accent); }
+.pane.good { border-color: rgba(45,212,191,.35); }
+.pane .cap b { display: block; font-size: 17px; }
+.pane .cap span { color: var(--soft); font-size: 15px; }
+
+.codecs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+.codecs span { font: 500 13px var(--mono); padding: 9px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.stat { border-top: 1px solid var(--line); padding-top: 18px; }
+.stat b { display: block; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: var(--accent); line-height: 1.1; }
+.stat span { color: var(--soft); font-size: 15px; }
+
+/* Final call */
+.final { margin: 40px 0 24px; border-radius: 32px; overflow: hidden; position: relative;
+  background: radial-gradient(700px 400px at 85% 40%, rgba(45,212,191,.22), transparent 60%), var(--card);
+  border: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: end; }
+.final .txt { padding: 64px 56px; }
+.final h2 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin-bottom: 16px; }
+.final p { color: var(--soft); font-size: 18px; margin-bottom: 28px; max-width: 26em; }
+.final .pic { display: flex; justify-content: center; height: 100%; align-items: flex-end; }
+.final .phone { width: 250px; margin-bottom: -170px; transform: rotate(-4deg); }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 24px 0 64px; gap: 8px; }
+  .stage { min-height: 520px; }
+  .disc { width: 290px; height: 290px; left: 50%; margin-left: -230px; top: 40px; }
+  .stage .phone { width: 230px; transform: translateX(40px) rotate(3deg); }
+  .readout.a { right: 0; top: 30px; }
+  .readout.b { left: 0; bottom: 30px; }
+  .steps3, .compare { grid-template-columns: minmax(0, 1fr); }
+  .step:not(:last-child)::after { right: 50%; top: auto; bottom: -15px; transform: rotate(135deg); }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .final { grid-template-columns: minmax(0, 1fr); }
+  .final .txt { padding: 44px 24px 8px; }
+  .final .pic { height: 300px; overflow: hidden; }
+  .final .phone { margin-bottom: -200px; }
+}
 </style>
 </head>
 <body>
-<header class="top wrap"><a href="/">akshaycp.com</a> / apps</header>
 
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <div class="app-id"><img src="icon.webp" alt="DICOM Viewer icon" width="56" height="56">DICOM Viewer: MRI &amp; CT Scan</div>
-      <h1>Open your scan CD on your phone</h1>
-      <p class="lead">The hospital handed you a CD of your CT, MRI, X ray or ultrasound. Your laptop has no CD drive and the viewer on the disc only runs on Windows. This app opens it on an Android phone, including the compressed files other viewers show as black.</p>
-      <div class="btns">
-        <a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a>
+<div class="hero-wrap">
+  <div class="wrap">
+    <nav class="topbar">
+      <span class="mini"><img src="icon.webp" alt="" width="30" height="30">DICOM Viewer</span>
+      <a href="/">akshaycp.com</a>
+    </nav>
+    <div class="hero">
+      <div>
+        <span class="tag"><i></i>CT · MRI · X RAY · ULTRASOUND</span>
+        <h1>Your scan CD, <span>on your phone.</span></h1>
+        <p class="lead">The hospital gave you a disc. Your laptop has no drive, and the viewer on it only runs on Windows. <b>This app opens your scans on an Android phone</b>, including the compressed ones other viewers show as black.</p>
+        <div class="btns">
+          <a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a>
+        </div>
+        <p class="fine">Free. No account. Your scans never leave your phone.</p>
       </div>
-      <p class="note">Free. No account. Your scans never leave your phone.</p>
+      <div class="stage" aria-hidden="true">
+        <div class="disc"></div>
+        <div class="phone"><img src="3_slices.webp" alt="" width="540" height="1200"></div>
+        <div class="readout a">SERIES <b>Chest axial</b><br>SLICE <b>12 / 24</b></div>
+        <div class="readout b">CODEC <b>JPEG Lossless</b><br>STATUS <b>decoded</b></div>
+      </div>
     </div>
-    <div class="shots"><img src="shot1.webp" alt="DICOM Viewer home screen with a scan study" width="540" height="960"></div>
   </div>
+</div>
 
-  <section>
-    <h2>How to open a DICOM CD on Android</h2>
-    <ol class="steps">
-      <li>Put the CD in any computer with a drive and copy the whole disc to a USB stick, or zip it. Keep the folders as they are.</li>
-      <li>Plug the stick into your phone with an OTG adapter, or send the ZIP to your phone.</li>
-      <li>Open DICOM Viewer, tap <b>Open scan files</b> and pick the folder or ZIP.</li>
-      <li>The app reads the DICOMDIR if there is one, finds every image, and groups them by patient, study and series.</li>
-      <li>Tap a series and swipe through the slices. Pinch to zoom, drag to change brightness and contrast.</li>
-    </ol>
-    <p>If someone already sent you loose <b>.dcm</b> files by email or WhatsApp, just open them straight from your downloads.</p>
-  </section>
-
-  <section>
-    <h2>Why your DCM files show black in other apps</h2>
-    <p>A DICOM file is a picture plus a header of patient and scan details. Hospitals usually compress the picture to fit a whole study on one disc, using JPEG Lossless, JPEG 2000, JPEG LS or RLE. Plenty of phone viewers only read uncompressed files, so they open the header and show an empty frame.</p>
-    <p>DICOM Viewer carries real decoders for every one of those, at 8, 12 and 16 bit. It was checked against a reference library on 140 sample files from CT, MRI, ultrasound, X ray and mammography machines, and every image matched.</p>
-    <div class="shots"><img src="shot2.webp" alt="Scrolling through CT slices" width="540" height="960" loading="lazy"><img src="shot3.webp" alt="MRI series with window controls" width="540" height="960" loading="lazy"><img src="shot4.webp" alt="Scan details" width="540" height="960" loading="lazy"></div>
-  </section>
-
-  <section>
-    <h2>What it does</h2>
-    <div class="grid">
-      <div class="card"><h3>Every scan type</h3><p>CT, MRI, X ray, ultrasound, mammography, PET. Single images and multi frame cine loops.</p></div>
-      <div class="card"><h3>Folders, USB and ZIP</h3><p>Open a whole disc copy at once. The app sorts it into studies and series for you.</p></div>
-      <div class="card"><h3>Window and level</h3><p>Drag to change brightness and contrast the way radiology software does, with presets for bone, lung and soft tissue.</p></div>
-      <div class="card"><h3>Private</h3><p>Read on the phone only. No account, no upload, no cloud.</p></div>
+<main>
+  <section class="sec" style="padding-top:40px">
+    <div class="wrap">
+      <span class="eyebrow">How to open a DICOM CD on Android</span>
+      <h2>Three steps, and the disc only needs a drive once.</h2>
+      <div class="steps3">
+        <div class="step"><span class="n">01</span>
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg></div>
+          <h3>Copy the disc once</h3><p>On any computer with a drive, copy the whole CD to a USB stick or zip it. Keep the folders as they are. A print shop or the hospital desk can do this.</p></div>
+        <div class="step"><span class="n">02</span>
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="13" rx="2"/><path d="M9.5 6h1M13.5 6h1M8 15.5v3a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3v-3"/></svg></div>
+          <h3>Bring it to your phone</h3><p>Plug the stick in with an OTG adapter, or send the ZIP to yourself by email, Drive or WhatsApp.</p></div>
+        <div class="step"><span class="n">03</span>
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div>
+          <h3>Tap Open scan files</h3><p>Pick the folder or ZIP. The app reads the DICOMDIR, finds every image and sorts it by patient, study and series.</p></div>
+      </div>
+      <p class="tipline">Someone already sent you loose <code>.dcm</code> files? Open them straight from your downloads.</p>
     </div>
   </section>
 
-  <section>
-    <h2>Questions</h2>
-    <details><summary>Does it work without the CD drive?</summary><p>Yes. The phone never reads the disc itself. Copy the disc to a USB stick or ZIP once on any computer, a print shop or the hospital front desk can usually do it.</p></details>
-    <details><summary>Can I share an image with my doctor?</summary><p>Yes, any slice can be shared as a picture through WhatsApp, email or any app on your phone.</p></details>
-    <details><summary>Is there an iPhone version?</summary><p>Not yet. It is on Android for now.</p></details>
-    <details><summary>Can I use it to diagnose?</summary><p>No. It is for looking at your own images. The radiologist's report and your doctor are what count.</p></details>
+  <section class="sec" style="background:linear-gradient(var(--paper), #0a161c 30%, #0a161c 70%, var(--paper))">
+    <div class="wrap">
+      <span class="eyebrow">Why your DCM files show black</span>
+      <h2>The picture is in there. Most phone viewers just can't unpack it.</h2>
+      <p class="intro">Hospitals compress scans to fit a whole study on one disc. Many viewers only read uncompressed files, so they open the patient details and show an empty frame. DICOM Viewer carries real decoders for every format hospitals use.</p>
+      <div class="compare">
+        <div class="pane bad">
+          <div class="img"><span class="hud">Chest axial · 12/24</span><div class="empty">no image data</div></div>
+          <div class="cap"><span class="mark">✕</span><div><b>A typical phone viewer</b><span>Reads the header, can't decode JPEG Lossless, shows black.</span></div></div>
+        </div>
+        <div class="pane good">
+          <div class="img"><img src="ct.webp" alt="A chest CT slice decoded by DICOM Viewer" width="640" height="640" loading="lazy"><span class="hud">Chest axial · 12/24</span></div>
+          <div class="cap"><span class="mark">✓</span><div><b>DICOM Viewer</b><span>Same file, decoded on the phone at full depth.</span></div></div>
+        </div>
+      </div>
+      <div class="codecs" aria-label="Supported formats">
+        <span>JPEG Baseline</span><span>JPEG Lossless</span><span>JPEG 2000</span><span>JPEG LS</span><span>RLE</span><span>Deflate</span><span>Uncompressed</span><span>8 · 12 · 16 bit</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>140</b><span>sample files from CT, MRI, ultrasound, X ray and mammography machines, checked against a reference decoder. Every image matched.</span></div>
+        <div class="stat"><b>0</b><span>uploads. Every file is opened and decoded on your phone.</span></div>
+        <div class="stat"><b>1 tap</b><span>to open a whole disc copy, sorted into studies and series.</span></div>
+      </div>
+    </div>
   </section>
 
-  <div class="cta">
-    <h2>Open your scans in a minute</h2>
-    <div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page_bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a></div>
+  <section class="sec">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">What you can do</span><h2>Everything you'd want from the viewer on the disc.</h2></div>
+      <div class="rows">
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="2_studies.webp" alt="Studies grouped with previews" width="540" height="1200" loading="lazy"></div></div>
+          <div><h3>Every study, sorted for you</h3><p>A disc can hold dozens of series with names like SE000012. The app groups them by patient and study with a preview of each, so you find the MRI shoulder without guessing.</p>
+            <ul><li>CT, MRI, X ray, ultrasound, mammography, PET</li><li>Multi frame cine loops play like a video</li><li>Swipe or press Play to move through slices</li></ul></div>
+        </div>
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="4_contrast.webp" alt="Contrast presets for CT" width="540" height="1200" loading="lazy"></div></div>
+          <div><h3>One tap contrast</h3><p>Drag on the image to change brightness and contrast the way radiology software does, or tap a preset.</p>
+            <ul><li>Lung, bone, brain and soft tissue presets</li><li>Auto contrast from the scan itself</li></ul></div>
+        </div>
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="5_measure.webp" alt="Measuring a length on an MRI" width="540" height="1200" loading="lazy"></div></div>
+          <div><h3>Measure right on the image</h3><p>Draw a line and read the length, using the pixel spacing stored in the scan. Handy when the report mentions a size and you want to see it.</p></div>
+        </div>
+        <div class="row">
+          <div class="pic"><div class="phone"><img src="6_share.webp" alt="Share as image or PDF" width="540" height="1200" loading="lazy"></div></div>
+          <div><h3>Share a slice, privately</h3><p>Send any image to your doctor or family as a JPG, PNG or PDF. The patient name and date stay off the picture unless you switch them on.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">Questions</span><h2>Before you install</h2></div>
+      <div class="faq">
+        <details><summary>Do I need a CD drive?</summary><p>Only once, to copy the disc to a USB stick or a ZIP. After that the phone reads the copy. A print shop or the hospital front desk can usually make it for you.</p></details>
+        <details><summary>Does it work with a ZIP from the hospital portal?</summary><p>Yes. Open the ZIP directly and the app unpacks and sorts every scan inside it.</p></details>
+        <details><summary>Are my scans uploaded anywhere?</summary><p>No. There is no account and no server. Everything is opened on your phone.</p></details>
+        <details><summary>Is there an iPhone version?</summary><p>Not yet. It is on Android for now.</p></details>
+        <details><summary>Can I use it to diagnose?</summary><p>No. It is for looking at your own images. The radiologist's report and your doctor are what count.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="final">
+      <div class="txt">
+        <h2>Open your scans in the next minute.</h2>
+        <p>Free on Android. No account, nothing uploaded.</p>
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page_bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a>
+      </div>
+      <div class="pic" aria-hidden="true"><div class="phone"><img src="7_xray.webp" alt="" width="540" height="1200" loading="lazy"></div></div>
+    </div>
   </div>
 </main>
 
-<footer class="wrap">Made by <a href="/">Akshay CP</a>. <a href="/privacypolicy/dicom-viewer/">Privacy policy</a>. For viewing only, not for diagnosis.</footer>
+<footer class="wrap">Made by <a href="/">Akshay CP</a> · <a href="/privacypolicy/dicom-viewer/">Privacy policy</a> · For viewing only, not for diagnosis.</footer>
 </body>
 </html>
