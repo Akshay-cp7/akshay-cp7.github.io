@@ -1,0 +1,50 @@
+/* Shared layout for akshaycp.com/apps/* pages. Each page sets its own colours on :root. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 17px/1.6 var(--body-font, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+a { color: var(--accent); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.top { padding: 18px 0; font-size: 14px; color: var(--soft); }
+header.top a { color: var(--soft); text-decoration: none; }
+.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; padding: 24px 0 48px; }
+.hero h1 { font: 700 clamp(32px, 5vw, 52px)/1.1 var(--head-font, inherit); margin: 16px 0 14px; letter-spacing: -0.01em; }
+.hero p.lead { font-size: 19px; color: var(--soft); margin: 0 0 24px; }
+.app-id { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.app-id img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none;
+}
+.btn.alt { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn svg { width: 20px; height: 20px; fill: currentColor; }
+.note { font-size: 14px; color: var(--soft); margin-top: 12px; }
+.shots { display: flex; gap: 16px; overflow-x: auto; padding: 4px 0 16px; scroll-snap-type: x mandatory; }
+.shots img { height: 460px; width: auto; border-radius: 16px; scroll-snap-align: start; box-shadow: 0 4px 18px rgba(0,0,0,.10); flex: none; }
+.shots.wide img { height: 340px; }
+.hero .shots img { height: 520px; }
+section { padding: 32px 0; border-top: 1px solid var(--line); }
+section h2 { font: 700 clamp(24px, 3.4vw, 32px)/1.2 var(--head-font, inherit); margin: 0 0 16px; }
+section h3 { font-size: 19px; margin: 24px 0 6px; }
+ol.steps { padding-left: 22px; }
+ol.steps li { margin: 8px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.card h3 { margin-top: 0; }
+.card p { margin: 0; color: var(--soft); }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 10px 0 0; color: var(--soft); }
+.cta { text-align: center; padding: 48px 0; }
+.cta .btns { justify-content: center; }
+footer { padding: 28px 0 40px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); }
+footer a { color: var(--soft); }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; padding-bottom: 32px; }
+  .hero .shots img, .shots img { height: 380px; }
+  .shots.wide img { height: 220px; }
+  .btn { flex: 1 1 auto; justify-content: center; }
+}

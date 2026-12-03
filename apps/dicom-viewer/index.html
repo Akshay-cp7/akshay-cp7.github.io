@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Open a DICOM CD or DCM File on Your Phone | DICOM Viewer</title>
+<meta name="description" content="Open the CT, MRI, X ray or ultrasound CD the hospital gave you on an Android phone. Free DICOM viewer that reads compressed DCM files, folders, USB sticks and ZIPs. Nothing is uploaded.">
+<link rel="canonical" href="https://akshaycp.com/apps/dicom-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Open your scan CD on your phone">
+<meta property="og:description" content="Free DICOM viewer for Android. CT, MRI, X ray and ultrasound. Private, nothing uploaded.">
+<meta property="og:url" content="https://akshaycp.com/apps/dicom-viewer/">
+<meta property="og:image" content="https://akshaycp.com/apps/dicom-viewer/shot1.webp">
+<meta name="theme-color" content="#10161c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../app.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MobileApplication",
+      "name": "DICOM Viewer: MRI & CT Scan",
+      "operatingSystem": "Android",
+      "applicationCategory": "MedicalApplication",
+      "url": "https://akshaycp.com/apps/dicom-viewer/",
+      "installUrl": "https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Akshay CP", "url": "https://akshaycp.com/" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I open a DICOM CD on my phone?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Copy the CD to a USB stick or a ZIP on a computer, then open that folder or ZIP in DICOM Viewer on your Android phone. The app finds every scan inside and groups it by study and series." } },
+        { "@type": "Question", "name": "Why won't my DCM files open in other viewers?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Most hospital CDs store images compressed with JPEG, JPEG Lossless, JPEG 2000 or JPEG LS. Many phone viewers cannot decode these and show a black or blank image. DICOM Viewer decodes all of them on the phone." } },
+        { "@type": "Question", "name": "Are my scans uploaded anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything is read on your phone. There is no account and nothing is sent to a server." } },
+        { "@type": "Question", "name": "Can I use it to diagnose?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It is a viewer for looking at your own images and sharing them. Diagnosis belongs to your doctor and the radiologist's report." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root {
+  --paper: #f4f7f8; --card: #ffffff; --ink: #10161c; --soft: #56636e; --line: #dce4e8;
+  --accent: #14b8a6; --accent-ink: #062521;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d1318; --card: #151e25; --ink: #e8eef2; --soft: #98a7b3; --line: #22303a;
+  }
+}
+.kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="top wrap"><a href="/">akshaycp.com</a> / apps</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="app-id"><img src="icon.webp" alt="DICOM Viewer icon" width="56" height="56">DICOM Viewer: MRI &amp; CT Scan</div>
+      <h1>Open your scan CD on your phone</h1>
+      <p class="lead">The hospital handed you a CD of your CT, MRI, X ray or ultrasound. Your laptop has no CD drive and the viewer on the disc only runs on Windows. This app opens it on an Android phone, including the compressed files other viewers show as black.</p>
+      <div class="btns">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a>
+      </div>
+      <p class="note">Free. No account. Your scans never leave your phone.</p>
+    </div>
+    <div class="shots"><img src="shot1.webp" alt="DICOM Viewer home screen with a scan study" width="540" height="960"></div>
+  </div>
+
+  <section>
+    <h2>How to open a DICOM CD on Android</h2>
+    <ol class="steps">
+      <li>Put the CD in any computer with a drive and copy the whole disc to a USB stick, or zip it. Keep the folders as they are.</li>
+      <li>Plug the stick into your phone with an OTG adapter, or send the ZIP to your phone.</li>
+      <li>Open DICOM Viewer, tap <b>Open scan files</b> and pick the folder or ZIP.</li>
+      <li>The app reads the DICOMDIR if there is one, finds every image, and groups them by patient, study and series.</li>
+      <li>Tap a series and swipe through the slices. Pinch to zoom, drag to change brightness and contrast.</li>
+    </ol>
+    <p>If someone already sent you loose <b>.dcm</b> files by email or WhatsApp, just open them straight from your downloads.</p>
+  </section>
+
+  <section>
+    <h2>Why your DCM files show black in other apps</h2>
+    <p>A DICOM file is a picture plus a header of patient and scan details. Hospitals usually compress the picture to fit a whole study on one disc, using JPEG Lossless, JPEG 2000, JPEG LS or RLE. Plenty of phone viewers only read uncompressed files, so they open the header and show an empty frame.</p>
+    <p>DICOM Viewer carries real decoders for every one of those, at 8, 12 and 16 bit. It was checked against a reference library on 140 sample files from CT, MRI, ultrasound, X ray and mammography machines, and every image matched.</p>
+    <div class="shots"><img src="shot2.webp" alt="Scrolling through CT slices" width="540" height="960" loading="lazy"><img src="shot3.webp" alt="MRI series with window controls" width="540" height="960" loading="lazy"><img src="shot4.webp" alt="Scan details" width="540" height="960" loading="lazy"></div>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>Every scan type</h3><p>CT, MRI, X ray, ultrasound, mammography, PET. Single images and multi frame cine loops.</p></div>
+      <div class="card"><h3>Folders, USB and ZIP</h3><p>Open a whole disc copy at once. The app sorts it into studies and series for you.</p></div>
+      <div class="card"><h3>Window and level</h3><p>Drag to change brightness and contrast the way radiology software does, with presets for bone, lung and soft tissue.</p></div>
+      <div class="card"><h3>Private</h3><p>Read on the phone only. No account, no upload, no cloud.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Does it work without the CD drive?</summary><p>Yes. The phone never reads the disc itself. Copy the disc to a USB stick or ZIP once on any computer, a print shop or the hospital front desk can usually do it.</p></details>
+    <details><summary>Can I share an image with my doctor?</summary><p>Yes, any slice can be shared as a picture through WhatsApp, email or any app on your phone.</p></details>
+    <details><summary>Is there an iPhone version?</summary><p>Not yet. It is on Android for now.</p></details>
+    <details><summary>Can I use it to diagnose?</summary><p>No. It is for looking at your own images. The radiologist's report and your doctor are what count.</p></details>
+  </section>
+
+  <div class="cta">
+    <h2>Open your scans in a minute</h2>
+    <div class="btns"><a class="btn" href="https://play.google.com/store/apps/details?id=com.arzdrz.dicom_viewer&amp;referrer=utm_source%3Dakshaycp.com%26utm_medium%3Dwebsite%26utm_campaign%3Ddicom_page_bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>Get it on Google Play</a></div>
+  </div>
+</main>
+
+<footer class="wrap">Made by <a href="/">Akshay CP</a>. <a href="/privacypolicy/dicom-viewer/">Privacy policy</a>. For viewing only, not for diagnosis.</footer>
+</body>
+</html>
