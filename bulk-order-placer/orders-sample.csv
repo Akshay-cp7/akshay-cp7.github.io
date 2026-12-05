@@ -1,0 +1,6 @@
+order id,name,phone,address line 1,address line 2,landmark,pincode,city,state,product link,selling price,quantity,size,backup links
+201,Ravi Kumar,9876543210,"Flat 12, Sai Residency",MG Road,Near City Mall,411001,Pune,Maharashtra,https://www.meesho.com/artificial-palm-tree-12-leaf/p/demo01,399,1,,
+202,Priya Sharma,9123456780,House 45,Sector 15,,122001,Gurugram,Haryana,https://www.meesho.com/artificial-palm-tree-12-leaf/p/demo01,749,2,,https://www.meesho.com/artificial-palm-other-seller/p/demo02
+203,Karthik S,9840012345,"No 7, 2nd Cross Street",Anna Nagar,Opp. Bus Stand,641601,Tiruppur,Tamil Nadu,https://www.meesho.com/hanging-plants-pack-of-8/p/demo03,299,1,,
+204,Meena Patel,9825098250,"B 304, Shanti Heights",Adajan Road,,395009,Surat,Gujarat,https://www.meesho.com/mens-cotton-shirt/p/demo04,549,1,XL,
+205,Anil Verma,+91 98111 22334,Plot 18 Green Park,,Behind SBI ATM,462001,Bhopal,Madhya Pradesh,https://www.meesho.com/wall-hooks-pack-of-10/p/demo05,129,3,,https://www.meesho.com/wall-hooks-seller-b/p/demo06 https://www.meesho.com/wall-hooks-seller-c/p/demo07

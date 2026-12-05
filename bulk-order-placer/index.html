@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk Order Placer for Meesho resellers</title>
+<meta name="description" content="A Chrome extension for resellers. Import your order sheet and it places every order on your Meesho account with Cash on Delivery and your selling price. First 5 orders free.">
+<meta property="og:title" content="Bulk Order Placer for Meesho resellers">
+<meta property="og:description" content="Import your order sheet. Every order gets placed for you. First 5 orders free.">
+<meta property="og:image" content="https://akshaycp.com/products/order-placer-a.jpg">
+<link rel="icon" href="/favicon.svg">
+<style>
+  :root { --ink:#1c1230; --dim:#5f5873; --bg:#faf7f2; --card:#fff; --line:#e7e0d6; --go:#5b1a8f; --sun:#ffd43b; --ok:#1b7a43; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--go); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  header { background:var(--go); color:#fff; padding:44px 0 0; overflow:hidden; }
+  .tag { display:inline-block; background:var(--sun); color:var(--ink); font-weight:700; font-size:13px; padding:4px 10px; border-radius:99px; }
+  h1 { font-size:clamp(34px,6vw,58px); line-height:1.05; margin:14px 0 12px; letter-spacing:-.02em; }
+  h1 span { color:var(--sun); }
+  .lead { font-size:19px; max-width:560px; opacity:.92; margin:0 0 22px; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-block; text-decoration:none; font-weight:700; padding:14px 22px; border-radius:12px; }
+  .btn.sun { background:var(--sun); color:var(--ink); }
+  .btn.line { border:2px solid rgba(255,255,255,.55); color:#fff; }
+  .btn.go { background:var(--go); color:#fff; }
+  .small { font-size:13.5px; opacity:.85; margin-top:10px; }
+  .stage { display:grid; grid-template-columns:1.25fr auto .9fr; gap:18px; align-items:end; margin-top:38px; }
+  .sheet { background:#fff; color:var(--ink); border-radius:14px 14px 0 0; padding:14px 14px 0; font-size:13px; box-shadow:0 -8px 40px rgba(0,0,0,.25); }
+  .sheet b { display:block; font-size:12px; color:var(--dim); margin-bottom:8px; }
+  table { border-collapse:collapse; width:100%; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; white-space:nowrap; }
+  th { background:#fff6cf; }
+  .arrow { font-size:44px; color:var(--sun); padding-bottom:70px; font-weight:800; }
+  .shot { border-radius:14px 14px 0 0; overflow:hidden; height:330px; box-shadow:0 -8px 40px rgba(0,0,0,.3); background:#fff; }
+  .shot img { width:100%; display:block; }
+  section { padding:54px 0 0; }
+  h2 { font-size:clamp(24px,4vw,34px); margin:0 0 18px; letter-spacing:-.01em; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .num { width:34px; height:34px; border-radius:50%; background:var(--go); color:#fff; font-weight:800; display:grid; place-items:center; margin-bottom:10px; }
+  .step h3 { margin:0 0 6px; font-size:18px; }
+  .step p { margin:0; color:var(--dim); font-size:15.5px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; }
+  .two img { width:100%; border-radius:16px; border:1px solid var(--line); }
+  ul { padding-left:20px; margin:0; }
+  li { margin:0 0 9px; }
+  .install { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .install ol { margin:0; padding-left:22px; }
+  code { background:#f1ebff; padding:2px 6px; border-radius:6px; font-size:.92em; }
+  .price { background:var(--ink); color:#fff; border-radius:20px; padding:30px; display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .price .big { font-size:46px; font-weight:800; color:var(--sun); line-height:1; }
+  .price p { margin:6px 0 0; opacity:.85; max-width:480px; }
+  .honest { color:var(--dim); font-size:15px; }
+  footer { padding:44px 0 60px; color:var(--dim); font-size:13.5px; }
+  @media (max-width:760px) {
+    .stage { grid-template-columns:1fr; gap:10px; }
+    .arrow { padding:0; text-align:center; transform:rotate(90deg); font-size:34px; }
+    .sheet { border-radius:14px; padding-bottom:14px; overflow-x:auto; }
+    .shot { height:260px; }
+    .steps,.two { grid-template-columns:1fr; }
+    .price { padding:24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="tag">For resellers who order on Meesho</span>
+    <h1>Your order sheet in.<br><span>Placed orders out.</span></h1>
+    <p class="lead">A Chrome extension that takes your list of customer orders and places each one on your Meesho account. Address typed, Cash on Delivery chosen, your selling price filled in.</p>
+    <div class="btns">
+      <a class="btn sun" href="bulk-order-placer.zip" download>Download free</a>
+      <a class="btn line" href="https://wa.me/919911070741?text=I%20want%20the%20Bulk%20Order%20Placer">Ask on WhatsApp</a>
+    </div>
+    <p class="small">First 5 orders are free. Works in Chrome on a laptop or computer, not on a phone.</p>
+    <div class="stage">
+      <div class="sheet">
+        <b>orders.csv</b>
+        <table>
+          <tr><th>name</th><th>phone</th><th>pincode</th><th>selling price</th></tr>
+          <tr><td>Ravi Kumar</td><td>9876543210</td><td>411001</td><td>399</td></tr>
+          <tr><td>Priya Sharma</td><td>9123456780</td><td>122001</td><td>749</td></tr>
+          <tr><td>Karthik S</td><td>9840012345</td><td>641601</td><td>299</td></tr>
+          <tr><td>Meena Patel</td><td>9825098250</td><td>395009</td><td>549</td></tr>
+          <tr><td>Anil Verma</td><td>9811122334</td><td>462001</td><td>129</td></tr>
+        </table>
+      </div>
+      <div class="arrow">&rarr;</div>
+      <div class="shot"><img src="panel-done.jpg" alt="The panel showing five orders, four placed with Meesho order numbers"></div>
+    </div>
+  </div>
+</header>
+
+<section><div class="wrap">
+  <h2>Three steps</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>Fill the sheet</h3><p>One row per order in Excel or Google Sheets: name, phone, address, pincode, product link, selling price. Save it as CSV. A <a href="orders-sample.csv" download>sample file</a> is included.</p></div>
+    <div class="step"><div class="num">2</div><h3>Import it</h3><p>Open the panel beside Meesho and choose your file. Rows with a mistake are left out and you are told which row and why.</p></div>
+    <div class="step"><div class="num">3</div><h3>Press Place all</h3><p>It works through the list, about one to two minutes an order, and saves the Meesho order number of each one.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap two">
+  <div>
+    <h2>It checks before it places</h2>
+    <ul>
+      <li>The address on screen must show that customer's phone, pincode and name.</li>
+      <li>The cart must hold only that product, in the right quantity.</li>
+      <li>Your selling price must be typed in and be more than Meesho's total.</li>
+      <li>Cash on Delivery must be selected.</li>
+      <li>If anything is off, that order is stopped and nothing is placed.</li>
+      <li>An order is marked Placed only when Meesho's own order list shows it.</li>
+      <li>The same row imported twice is placed once.</li>
+      <li>If one seller refuses Cash on Delivery, it tries the backup seller links you gave.</li>
+    </ul>
+  </div>
+  <img src="panel-ready.jpg" alt="The panel with five imported orders waiting">
+</div></section>
+
+<section><div class="wrap">
+  <h2>Install in two minutes</h2>
+  <div class="install">
+    <ol>
+      <li>Press <a href="bulk-order-placer.zip" download>Download</a> and unzip the folder somewhere you will keep it.</li>
+      <li>In Chrome, open <code>chrome://extensions</code></li>
+      <li>Turn on <b>Developer mode</b> at the top right.</li>
+      <li>Press <b>Load unpacked</b> and choose the unzipped folder.</li>
+      <li>Log in to meesho.com, empty your cart, click the extension icon, and import your sheet.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="price">
+    <div><div class="big">₹499</div><p>One time. No monthly fee. Try 5 orders free first, then pay by UPI on WhatsApp and get a key for your email.</p></div>
+    <a class="btn sun" href="https://wa.me/919911070741?text=I%20want%20to%20buy%20the%20Bulk%20Order%20Placer">Buy on WhatsApp</a>
+  </div>
+</div></section>
+
+<section><div class="wrap honest">
+  <h2 style="color:var(--ink)">Good to know</h2>
+  <ul>
+    <li>This tool is not made by Meesho and is not connected with Meesho. It presses the same buttons you would, on your own account.</li>
+    <li>Everything stays on your computer. Your login, customers and orders are never sent to us.</li>
+    <li>Meesho can limit Cash on Delivery on accounts that send to many addresses. The tool cannot change that. Such orders are marked No COD.</li>
+    <li>If Meesho changes its checkout pages, the tool may stop until an update is put on this page. Updates are free.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">Bulk Order Placer · <a href="https://akshaycp.com/">akshaycp.com</a></div></footer>
+</body>
+</html>
