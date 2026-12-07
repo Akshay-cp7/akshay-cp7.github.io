@@ -224,3 +224,6 @@ google.com, pub-5060663379040713, RESELLER, f08c47fec0942fa0
 stroeer.com, 17379, RESELLER
 programmaticx.ai, 84448, RESELLER, b42d42eb28400efa
 playwire.com, 1018531, RESELLER
+
+# Magnite DV+ Open Bidding (requested 7 Dec 2026)
+rubiconproject.com, 22884, DIRECT, 0bfd66d529a55807
