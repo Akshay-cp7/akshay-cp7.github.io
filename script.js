@@ -467,55 +467,6 @@
      Nav, menu, progress, clock
      ------------------------------------------------------------------------ */
   const nav = $(".nav"), burger = $(".nav-burger"), menu = $(".menu");
-  // Sample the resting text line even while the bar slides out. The dark
-  // panels are in separate rows, so only one can cross this line at a time.
-  const darkPanels = $$(".card-dark, .phone, .app-more");
-  const navItems = $$(".logo-word, #nav-section, .nav-links a, .nav-burger", nav);
-  let panelObserver, navPanel;
-  function updateNavTint() {
-    const panel = navPanel && !menu.classList.contains("is-open") && navPanel.getBoundingClientRect();
-    const targets = [nav, ...navItems];
-    const border = panel ? nav.clientLeft : 0;
-    const boxes = panel ? targets.map(el => el.getBoundingClientRect()) : [];
-    targets.forEach((el, i) => {
-      const box = boxes[i];
-      const overlap = box && box.width && panel.left < box.right && panel.right > box.left;
-      const control = el.matches(".nav-cta, .nav-burger");
-      if (control) {
-        const center = box && box.left + box.width / 2;
-        el.classList.toggle("on-dark", !!overlap && center >= panel.left && center <= panel.right);
-      } else if (overlap) {
-        const origin = box.left + (el === nav ? border : 0);
-        el.style.setProperty("--shade-start", (panel.left - origin) + "px");
-        el.style.setProperty("--shade-end", (panel.right - origin) + "px");
-        el.classList.add("split-tint");
-      } else {
-        el.classList.remove("split-tint");
-      }
-    });
-  }
-  function observeNavBackdrop() {
-    panelObserver?.disconnect();
-    navPanel = null;
-    updateNavTint();
-    const y = Math.round(nav.offsetTop + nav.offsetHeight / 2);
-    const bottom = y + 1 - document.documentElement.clientHeight;
-    panelObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) navPanel = entry.target;
-        else if (entry.target === navPanel) navPanel = null;
-      }
-      updateNavTint();
-    }, { rootMargin: `-${y}px 0px ${bottom}px 0px` });
-    darkPanels.forEach(panel => panelObserver.observe(panel));
-  }
-  observeNavBackdrop();
-  addEventListener("resize", observeNavBackdrop);
-  // The last banner can move horizontally while still intersecting.
-  $(".apps-track").addEventListener("scroll", () => {
-    if (navPanel?.matches(".app-more")) updateNavTint();
-  }, { passive: true });
-
   // Safari and Firefox can parse url() without actually filtering the backdrop.
   // Keep filters warm just outside the viewport, including horizontal cards.
   const capsules = $$(".btn-ghost, .pills span, .tech-cloud span");
@@ -622,7 +573,6 @@
 
   function closeMenu() {
     menu.classList.remove("is-open");
-    updateNavTint();
     menu.setAttribute("aria-hidden", "true");
     burger.setAttribute("aria-expanded", "false");
     if (lenis && !document.body.classList.contains("is-loading")) lenis.start();
@@ -631,7 +581,6 @@
     const open = !menu.classList.contains("is-open");
     if (!open) return closeMenu();
     menu.classList.add("is-open");
-    updateNavTint();
     menu.setAttribute("aria-hidden", "false");
     burger.setAttribute("aria-expanded", "true");
     if (lenis) lenis.stop();
@@ -818,6 +767,11 @@
       { ico: "💬", txt: '"ഓർഡർ ചെയ്യണം"', to: "text" },
     ];
     provA.classList.add("on");
+    if (REDUCE || !HAS_GSAP) {
+      packet.setAttribute("transform", "translate(130 220)");
+      $("#m-text").classList.add("on");
+      return;
+    }
 
     const along = (tl, p, dur) => {
       const len = p.getTotalLength(), o = { t: 0 };
@@ -873,7 +827,6 @@
       { me: true, html: "haan 👍" },
       { me: false, html: "Booked ✅ Order #4821. Pay ₹599 when it arrives." },
     ];
-    const schedule = demoTimer();
     let i = 0, active = false;
 
     // Drop only the bubbles that have scrolled off the top, measured before any slide in animation runs
@@ -888,9 +841,15 @@
       b.innerHTML = `${m.html}<small>${time()}${m.me ? " ✓✓" : ""}</small>`;
       body.append(b);
       trim();
+      if (REDUCE || !HAS_GSAP) return;
       gsap.from(b, { y: 20, opacity: 0, scale: 0.92, transformOrigin: m.me ? "100% 100%" : "0 100%", duration: 0.45, ease: "back.out(1.8)" });
     };
 
+    if (REDUCE || !HAS_GSAP) {
+      SCRIPT.slice(0, 4).forEach(add);
+      return;
+    }
+    const schedule = demoTimer();
     const step = () => {
       if (!active) return;
       if (i >= SCRIPT.length) {
@@ -1094,9 +1053,6 @@
         const dist = () => row.scrollWidth - (innerWidth - row.getBoundingClientRect().left);
         const tw = gsap.to(row, {
           x: () => -dist(), ease: "none",
-          onUpdate: () => {
-            if (navPanel?.matches(".app-more")) updateNavTint();
-          },
           scrollTrigger: {
             trigger: ".apps", pin: ".apps-pin", start: "top top", end: () => "+=" + dist(), scrub: 1, invalidateOnRefresh: true,
             onUpdate: (st) => {
@@ -1205,7 +1161,10 @@
     $("#loader").remove();
     finishLoading();
     $$("[data-count]").forEach((el) => countUp(el));
-    if (HAS_GSAP) { routerDemo(); chatDemo(); playDemo(); }
+    routerDemo();
+    chatDemo();
+    $("#chart-clip").setAttribute("width", "400");
+    if (HAS_GSAP) playDemo();
     return;
   }
 
