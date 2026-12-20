@@ -13,8 +13,32 @@
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const SMALL = () => innerWidth < 960;
-  const HAS_GSAP = typeof gsap !== "undefined";
+  const HAS_GSAP = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
   if (HAS_GSAP) gsap.registerPlugin(ScrollTrigger);
+
+  // Only fetch the viewer near About. Keep the portrait's reserved aspect ratio.
+  const avatar = $("#avatar-model");
+  let avatarVisible = false;
+  function syncAvatar() {
+    if (!avatar.loaded) return;
+    if (avatarVisible && !document.hidden) avatar.play();
+    else avatar.pause();
+  }
+  avatar.addEventListener("load", syncAvatar);
+  document.addEventListener("visibilitychange", syncAvatar);
+  const preloadAvatar = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    preloadAvatar.disconnect();
+    const viewer = document.createElement("script");
+    viewer.type = "module";
+    viewer.src = "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js";
+    document.head.append(viewer);
+  }, { rootMargin: "1200px 0px" });
+  preloadAvatar.observe(avatar);
+  new IntersectionObserver(([entry]) => {
+    avatarVisible = entry.isIntersecting;
+    syncAvatar();
+  }).observe(avatar);
 
   const mouse = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0 };
   addEventListener("pointermove", (e) => {
@@ -104,7 +128,7 @@
      ------------------------------------------------------------------------ */
   const Field = (() => {
     const canvas = $("#gl");
-    if (typeof THREE === "undefined" || !canvas) return null;
+    if (REDUCE || !HAS_GSAP || typeof THREE === "undefined" || !canvas) return null;
 
     let renderer;
     try {
@@ -112,7 +136,7 @@
     } catch {
       return null;
     }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, SMALL() ? 1.5 : 1.75));
     renderer.setSize(innerWidth, innerHeight, false);
 
     const N = SMALL() ? 3200 : 6500;
@@ -303,7 +327,7 @@
           res();
         };
         img.onerror = () => { shapes.bird = shapes.sphere; res(); };
-        img.src = "swaylo.png";
+        img.src = "swaylo.webp";
       });
     }
 
@@ -370,8 +394,13 @@
     const hex = (h) => { const c = new THREE.Color(h); return { r: c.r, g: c.g, b: c.b }; };
 
     const halfH = Math.tan(THREE.MathUtils.degToRad(25)) * 10;
-    let last = performance.now(), mx = 0, my = 0;
+    let last = 0, mx = 0, my = 0;
+    let visible = false;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    }).observe(canvas);
     function frame(now) {
+      if (!visible || document.hidden || !U.uOpacity.value) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       U.uT.value += dt;
@@ -413,7 +442,7 @@
   if (!REDUCE && HAS_GSAP && typeof Lenis !== "undefined") {
     lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 1 });
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.add((t) => { if (!document.hidden) lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
   }
@@ -446,7 +475,7 @@
   function updateNavTint() {
     const panel = navPanel && !menu.classList.contains("is-open") && navPanel.getBoundingClientRect();
     const targets = [nav, ...navItems];
-    const border = nav.clientLeft;
+    const border = panel ? nav.clientLeft : 0;
     const boxes = panel ? targets.map(el => el.getBoundingClientRect()) : [];
     targets.forEach((el, i) => {
       const box = boxes[i];
@@ -488,16 +517,17 @@
   }, { passive: true });
 
   // Safari and Firefox can parse url() without actually filtering the backdrop.
+  // Keep filters warm just outside the viewport, including horizontal cards.
+  const capsules = $$(".btn-ghost, .pills span, .tech-cloud span");
+  let resizeLens;
   const rim = $("#nav-lens feImage");
   if (nav && rim && /Chrom(?:e|ium)\//.test(navigator.userAgent) &&
       window.ResizeObserver && CSS.supports("backdrop-filter", 'url("#nav-lens")')) {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const template = rim.parentNode.cloneNode(true);
-    const capsules = $$(".btn-ghost, .pills span, .tech-cloud span");
     const sizes = new WeakMap();
-    function updateLens(el, filter) {
-      const w = el.offsetWidth, h = el.offsetHeight;
+    function updateLens(el, filter, w, h) {
       const size = w + "x" + h;
       if (!w || !h || sizes.get(el) === size) return;
       sizes.set(el, size);
@@ -510,6 +540,13 @@
         for (let x = 0; x < w; x++, i += 4) {
           // Normal from the nearest point on the capsule's horizontal axis.
           const dx = x + 0.5 - clamp(x + 0.5, r, w - r);
+          // Across the straight part of a row the normal never changes.
+          if (!dx && x > r) {
+            pixels.data[i] = 128;
+            pixels.data[i + 1] = pixels.data[i - 3];
+            pixels.data[i + 3] = 255;
+            continue;
+          }
           const distance = Math.hypot(dx, dy);
           const t = clamp((distance / r - 0.36) / 0.64, 0, 1);
           // Sample inward by up to 11px. The three SVG scales split only the rim.
@@ -532,30 +569,46 @@
     if (ctx) {
       const filters = new Map([[nav, rim.parentNode]]);
       let timer;
-      const observer = new ResizeObserver(entries => {
-        for (const { target } of entries) {
-          if (target === nav && sizes.has(nav)) {
+      resizeLens = new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const el = entry.target;
+          const box = entry.borderBoxSize?.[0];
+          const w = box ? Math.round(box.inlineSize) : el.offsetWidth;
+          const h = box ? Math.round(box.blockSize) : el.offsetHeight;
+          if (!filters.has(el)) {
+            const filter = template.cloneNode(true);
+            filter.id = "capsule-lens-" + filters.size;
+            filters.set(el, filter);
+            rim.parentNode.parentNode.append(filter);
+          }
+          const draw = () => updateLens(el, filters.get(el), w, h);
+          if (el === nav && sizes.has(nav)) {
             clearTimeout(timer);
-            timer = setTimeout(() => updateLens(nav, filters.get(nav)), 100);
-          } else updateLens(target, filters.get(target));
+            timer = setTimeout(draw, 100);
+          } else draw();
         }
       });
-      observer.observe(nav, { box: "border-box" });
-      // Build each map only near the viewport, then track font/size changes.
-      const nearby = new IntersectionObserver(entries => {
-        for (const { target, isIntersecting } of entries) {
-          if (!isIntersecting) continue;
-          nearby.unobserve(target);
-          const filter = template.cloneNode(true);
-          filter.id = "capsule-lens-" + filters.size;
-          filters.set(target, filter);
-          rim.parentNode.parentNode.append(filter);
-          observer.observe(target, { box: "border-box" });
-        }
-      }, { rootMargin: "200px" });
-      capsules.forEach(el => nearby.observe(el));
+      resizeLens.observe(nav, { box: "border-box" });
     }
   }
+  const nearby = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      target.classList.toggle("glass-idle", !isIntersecting);
+      if (!resizeLens || !capsules.includes(target)) continue;
+      if (isIntersecting) resizeLens.observe(target, { box: "border-box" });
+      else resizeLens.unobserve(target);
+    }
+  }, { rootMargin: "200px" });
+  [...capsules, ...$$(".hero-hey, .chapter-tag, .play, .svc, .form, #apps .app-card")]
+    .forEach(el => nearby.observe(el));
+
+  const motion = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      target.classList.toggle("motion-idle", !isIntersecting);
+      if (target === nav) nav.classList.toggle("glass-idle", !isIntersecting);
+    }
+  });
+  $$(".nav, .router, .phone, .play, .cinfo").forEach(el => motion.observe(el));
 
   if (FINE && !REDUCE) {
     $$(".btn-ghost, .pills span, .tech-cloud span, #apps .app-card").forEach(el => {
@@ -585,11 +638,16 @@
   });
 
   const bar = $(".progress i");
-  let navY = 0;
+  let navY = 0, max = 0;
+  function measurePage() {
+    max = document.documentElement.scrollHeight - innerHeight;
+    tickNav();
+  }
+  new ResizeObserver(measurePage).observe(document.body);
+  addEventListener("resize", measurePage);
   function tickNav() {
-    const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scroll.y / max : 0})`;
-    nav.classList.toggle("is-solid", scroll.y > 40);
+
     if (Math.abs(scroll.y - navY) > 8) {
       nav.classList.toggle("is-hidden", scroll.y > navY && scroll.y > 300 && !menu.classList.contains("is-open"));
       navY = scroll.y;
@@ -598,7 +656,8 @@
 
   const clock = $("#clock");
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const tickClock = () => clock && (clock.textContent = `IST ${fmt.format(new Date())}`);
+  const tickClock = () => !document.hidden && clock && (clock.textContent = `IST ${fmt.format(new Date())}`);
+  document.addEventListener("visibilitychange", tickClock);
   tickClock();
   setInterval(tickClock, 1000);
 
@@ -607,11 +666,12 @@
      ------------------------------------------------------------------------ */
   if (FINE && !REDUCE && HAS_GSAP) {
     const cur = $(".cursor"), dot = $(".cursor-dot"), ring = $(".cursor-ring"), label = $(".cursor-label");
-    let rx = mouse.x, ry = mouse.y;
+    let rx = mouse.x, ry = mouse.y, cursorDirty = false;
     const root = document.documentElement;
     const hideCursor = () => root.classList.remove("has-cursor");
     // Use the native pointer wherever the largest ring would be clipped.
     document.addEventListener("pointermove", (e) => {
+      cursorDirty = true;
       const { clientX: x, clientY: y } = e;
       if (e.pointerType !== "mouse" || Math.min(x, y, innerWidth - x, innerHeight - y) < 43) {
         hideCursor();
@@ -625,9 +685,10 @@
     window.addEventListener("blur", hideCursor);
     window.addEventListener("resize", hideCursor);
     gsap.ticker.add(() => {
-      if (!root.classList.contains("has-cursor")) return;
+      if (!cursorDirty || document.hidden || !root.classList.contains("has-cursor")) return;
       rx = lerp(rx, mouse.x, 0.18);
       ry = lerp(ry, mouse.y, 0.18);
+      cursorDirty = Math.abs(mouse.x - rx) + Math.abs(mouse.y - ry) > 0.05;
       dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
       ring.style.transform = `translate(${rx}px, ${ry}px)`;
     });
@@ -675,8 +736,9 @@
 
     // Floating preview images on the recognition list
     const hov = $(".hover-img"), hovImg = $("img", hov);
-    let hx = 0, hy = 0, hvx = 0, showing = false;
+    let hx = 0, hy = 0, hvx = 0, showing = false, fading = false;
     gsap.ticker.add(() => {
+      if (document.hidden || (!showing && !fading)) return;
       const nx = lerp(hx, mouse.x, 0.12), ny = lerp(hy, mouse.y, 0.12);
       hvx = lerp(hvx, nx - hx, 0.2);
       hx = nx; hy = ny;
@@ -684,13 +746,16 @@
     });
     $$(".recog-list a").forEach((a) => {
       a.addEventListener("pointerenter", () => {
+        if (!showing && !fading) { hx = mouse.x; hy = mouse.y; hvx = 0; }
         hovImg.src = a.dataset.img;
         showing = true;
-        gsap.to(hov, { opacity: 1, duration: 0.35 });
+        fading = false;
+        gsap.to(hov, { opacity: 1, duration: 0.35, overwrite: true });
       });
       a.addEventListener("pointerleave", () => {
         showing = false;
-        gsap.to(hov, { opacity: 0, duration: 0.35 });
+        fading = true;
+        gsap.to(hov, { opacity: 0, duration: 0.35, overwrite: true, onComplete: () => { fading = false; } });
       });
     });
   }
@@ -725,6 +790,20 @@
   /* ------------------------------------------------------------------------
      Swaylo router
      ------------------------------------------------------------------------ */
+  // Let the demo timers follow the same visibility clock as their tweens.
+  function demoTimer() {
+    let pending;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pending?.pause();
+      else pending?.resume();
+    });
+    return (fn, ms) => {
+      pending?.kill();
+      pending = fn ? gsap.delayedCall(ms / 1000, fn) : null;
+      if (document.hidden) pending?.pause();
+    };
+  }
+
   function routerDemo() {
     const svg = $(".router-svg");
     if (!svg) return;
@@ -770,7 +849,11 @@
         .to(chip, { opacity: 0, y: -10, duration: 0.3 });
       if (s.failover) tl.call(() => { provA.classList.remove("down"); provA.classList.add("on"); provB.classList.remove("on"); });
     });
-    ScrollTrigger.create({ trigger: ".router", start: "top 90%", end: "bottom 10%", onToggle: (st) => (st.isActive ? tl.play() : tl.pause()) });
+    const sync = st => tl.paused(!st.isActive || document.hidden);
+    const trigger = ScrollTrigger.create({
+      trigger: ".router", start: "top 90%", end: "bottom 10%", onToggle: sync,
+    });
+    document.addEventListener("visibilitychange", () => sync(trigger));
   }
 
   /* ------------------------------------------------------------------------
@@ -790,7 +873,8 @@
       { me: true, html: "haan 👍" },
       { me: false, html: "Booked ✅ Order #4821. Pay ₹599 when it arrives." },
     ];
-    let i = 0, timer = null, active = false;
+    const schedule = demoTimer();
+    let i = 0, active = false;
 
     // Drop only the bubbles that have scrolled off the top, measured before any slide in animation runs
     const trim = () => {
@@ -810,7 +894,7 @@
     const step = () => {
       if (!active) return;
       if (i >= SCRIPT.length) {
-        timer = setTimeout(() => {
+        schedule(() => {
           gsap.to(body.children, { opacity: 0, duration: 0.4, onComplete: () => { body.innerHTML = ""; i = 0; step(); } });
         }, 3500);
         return;
@@ -818,7 +902,7 @@
       const m = SCRIPT[i++];
       if (m.me) {
         add(m);
-        timer = setTimeout(step, 1100);
+        schedule(step, 1100);
       } else {
         const t = document.createElement("div");
         t.className = "bub in typing";
@@ -826,11 +910,11 @@
         body.append(t);
         trim();
         status.textContent = "typing…";
-        timer = setTimeout(() => {
+        schedule(() => {
           t.remove();
           status.textContent = "online";
           add(m);
-          timer = setTimeout(step, 1500);
+          schedule(step, 1500);
         }, 1100);
       }
     };
@@ -838,7 +922,7 @@
       trigger: ".phone", start: "top 85%", end: "bottom 15%",
       onToggle: (st) => {
         active = st.isActive;
-        clearTimeout(timer);
+        schedule();
         if (active) step();
       },
     });
@@ -853,15 +937,16 @@
     const QUERIES = ["aadhaar to pdf", "aadhar card print", "id card to pdf"];
     const items = () => $$("li", list);
     const byId = (id) => $(`li[data-id="${id}"]`, list);
-    let qi = 0, active = false, timer = null;
+    const schedule = demoTimer();
+    let qi = 0, active = false;
 
     const order = (ids, animate) => {
-      const first = new Map(items().map((li) => [li, li.getBoundingClientRect().top]));
+      const first = animate && new Map(items().map((li) => [li, li.getBoundingClientRect().top]));
       ids.forEach((id) => list.append(byId(id)));
       items().forEach((li, n) => ($(".rank", li).textContent = li.dataset.id === "mine" && n === 0 ? "#1" : ""));
       if (!animate) return;
-      items().forEach((li) => {
-        const dy = first.get(li) - li.getBoundingClientRect().top;
+      const moves = items().map(li => [li, first.get(li) - li.getBoundingClientRect().top]);
+      moves.forEach(([li, dy]) => {
         if (dy) gsap.fromTo(li, { y: dy }, { y: 0, duration: 0.9, ease: "power3.inOut" });
       });
     };
@@ -871,7 +956,7 @@
       const go = () => {
         if (!active) return;
         q.textContent = text.slice(0, ++n);
-        if (n < text.length) timer = setTimeout(go, 60 + Math.random() * 60);
+        if (n < text.length) schedule(go, 60 + Math.random() * 60);
         else done();
       };
       go();
@@ -884,10 +969,10 @@
       gsap.set(items(), { opacity: 0.25 });
       type(QUERIES[qi++ % QUERIES.length], () => {
         gsap.to(items(), { opacity: 1, duration: 0.3, stagger: 0.05 });
-        timer = setTimeout(() => {
+        schedule(() => {
           order(["mine", "gov", "a", "b"], true);
           gsap.fromTo(byId("mine"), { scale: 1 }, { scale: 1.03, duration: 0.3, yoyo: true, repeat: 1, delay: 0.7 });
-          timer = setTimeout(cycle, 3200);
+          schedule(cycle, 3200);
         }, 600);
       });
     };
@@ -895,7 +980,7 @@
       trigger: ".play", start: "top 85%", end: "bottom 15%",
       onToggle: (st) => {
         active = st.isActive;
-        clearTimeout(timer);
+        schedule();
         if (active) cycle();
       },
     });
@@ -908,20 +993,33 @@
     const track = $(".orbit-track");
     if (!track) return;
     const orbs = $$(".orb", track);
-    let x = 0, t = 0;
-    gsap.ticker.add((time, dt) => {
-      const half = track.scrollWidth / 2;
+    let x = 0, t = 0, half = 0, centers = [], width = 0;
+    // Measure only when the track or viewport changes size.
+    const measure = new ResizeObserver(() => {
+      half = track.scrollWidth / 2;
+      centers = orbs.map(o => o.offsetLeft + o.offsetWidth / 2);
+      width = innerWidth;
+    });
+    measure.observe(track);
+    measure.observe(track.parentElement);
+    const advance = (time, dt) => {
+      if (!half || document.hidden) return;
       x -= (0.5 + Math.abs(scroll.vel) * 0.2) * scroll.dir;
       if (x <= -half) x += half;
       if (x > 0) x -= half;
       t += dt * 0.0006;
       track.style.transform = `translate3d(${x}px,0,0)`;
-      const amp = SMALL() ? 26 : 46;
-      orbs.forEach((o) => {
-        const cx = o.offsetLeft + x + o.offsetWidth / 2;
-        o.style.transform = `translateY(${Math.sin(cx / innerWidth * Math.PI * 2 + t) * amp}px)`;
+      const amp = width < 960 ? 26 : 46;
+      orbs.forEach((o, i) => {
+        const cx = centers[i] + x;
+        if (cx >= -60 && cx <= width + 60)
+          o.style.transform = `translateY(${Math.sin(cx / width * Math.PI * 2 + t) * amp}px)`;
       });
-    });
+    };
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) gsap.ticker.add(advance);
+      else gsap.ticker.remove(advance);
+    }, { rootMargin: "80px" }).observe(track.parentElement);
   }
 
   /* ------------------------------------------------------------------------
@@ -1031,14 +1129,25 @@
   function heroProximity(chars) {
     if (!FINE || REDUCE) return;
     const state = chars.map(() => ({ w: 500, y: 0 }));
+    let dirty = true, visible = false;
+    const wake = () => { dirty = true; };
+    addEventListener("pointermove", wake, { passive: true });
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    }).observe($(".hero"));
     gsap.ticker.add(() => {
-      if (scroll.y > innerHeight) return;
+      if (!visible || document.hidden || !dirty) return;
+      dirty = document.body.classList.contains("is-loading") || gsap.isTweening(chars);
       const rects = chars.map((c) => c.getBoundingClientRect());
       chars.forEach((c, i) => {
         const r = rects[i];
         const d = Math.hypot(mouse.x - (r.left + r.width / 2), mouse.y - (r.top + r.height / 2));
         const k = clamp(1 - d / 380, 0, 1);
         const s = state[i];
+        if (Math.abs(s.w - (480 + k * 320)) > 0.05 || Math.abs(s.y + k * 14) > 0.005) dirty = true;
         s.w = lerp(s.w, 480 + k * 320, 0.12);
         s.y = lerp(s.y, -k * 14, 0.12);
         c.style.fontWeight = s.w.toFixed(0);
@@ -1078,8 +1187,14 @@
   /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
-  if (HAS_GSAP) gsap.ticker.add(() => { tickScroll(); tickNav(); });
-  else addEventListener("scroll", () => { tickScroll(); tickNav(); }, { passive: true });
+  if (HAS_GSAP && !REDUCE) {
+    gsap.ticker.add(() => {
+      if (document.hidden || (scroll.last === scrollY && Math.abs(scroll.vel) < 0.001)) return;
+      const moved = scroll.last !== scrollY;
+      tickScroll();
+      if (moved) tickNav();
+    });
+  } else addEventListener("scroll", () => { tickScroll(); tickNav(); }, { passive: true });
 
   function finishLoading() {
     document.body.classList.remove("is-loading");

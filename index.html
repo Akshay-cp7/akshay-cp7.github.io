@@ -25,6 +25,18 @@
     <meta name="language" content="English" />
     <meta name="revisit-after" content="7 days" />
     <meta name="rating" content="general" />
+    <!-- Preconnect to critical third-party origins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preload" as="image" href="swaylo.webp" media="(prefers-reduced-motion: no-preference)" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Google+Sans+Code:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+
     <link rel="canonical" href="https://akshaycp.com/" />
     <link rel="me" href="https://github.com/Akshay-cp7" />
     <link rel="me" href="https://in.linkedin.com/in/akshay-cp7" />
@@ -507,29 +519,11 @@
       }
     </script>
 
-    <!-- Preconnect to critical third-party origins -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preconnect" href="https://play-lh.googleusercontent.com" crossorigin />
-    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
-
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Google+Sans+Code:wght@400;500&display=swap"
-    />
-    <link rel="stylesheet" href="style.css" />
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
     <script src="script.js" defer></script>
-    <script
-      type="module"
-      src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
-    ></script>
   </head>
 
   <body itemscope itemtype="https://schema.org/WebPage" class="is-loading">
@@ -549,7 +543,7 @@
     <div class="grain" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
     <div class="cursor" aria-hidden="true"><div class="cursor-ring"><span class="cursor-label"></span></div><div class="cursor-dot"></div></div>
-    <div class="hover-img" aria-hidden="true"><img alt="" /></div>
+    <div class="hover-img" aria-hidden="true"><img alt="" width="340" height="227" decoding="async" /></div>
     <div class="progress" aria-hidden="true"><i></i></div>
 
     <a href="#main" class="skip">Skip to content</a>
@@ -777,7 +771,7 @@
             <div class="play-search"><span class="g">⌕</span><span id="play-q"></span><i class="caret"></i></div>
             <ol class="play-results" id="play-results">
               <li data-id="mine" class="mine">
-                <img src="https://play-lh.googleusercontent.com/rhR-LoSxuWCMpp_vxRIV4QTaAdJEUT4fbaL6UMc2lVR5xK0_geqyAvb2NETYJilIyA=s128-rw" alt="" loading="lazy" />
+                <img src="https://play-lh.googleusercontent.com/rhR-LoSxuWCMpp_vxRIV4QTaAdJEUT4fbaL6UMc2lVR5xK0_geqyAvb2NETYJilIyA=s128-rw" alt="" loading="lazy" width="128" height="128" decoding="async" />
                 <div><b>ID Card to PDF</b><small>Akshay CP</small></div><span class="rank mono">#1</span>
               </li>
               <li data-id="gov"><i class="ph">🪪</i><div><b>mAadhaar</b><small>UIDAI</small></div><span class="rank mono"></span></li>
@@ -805,98 +799,98 @@
           <div class="apps-track">
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.arzdrz.photowall.ar&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #7c5cff"></div>
-              <img src="https://play-lh.googleusercontent.com/xYkpJIM-kLmxGfzUbItoTbH2xsBUYTCDi76ScmQnWZkePZ0PqS4bStuBT7chgadGq_FNKy_fvIfPhDd3HxrY8_k=w240-h480-rw" alt="PhotoWall AR icon" loading="lazy" />
+              <img src="https://play-lh.googleusercontent.com/xYkpJIM-kLmxGfzUbItoTbH2xsBUYTCDi76ScmQnWZkePZ0PqS4bStuBT7chgadGq_FNKy_fvIfPhDd3HxrY8_k=w240-h480-rw" alt="PhotoWall AR icon" loading="lazy" width="240" height="240" decoding="async" />
               <span class="app-tag mono">Android · AR</span>
               <h3>PhotoWall AR</h3>
               <p>Put any picture from your gallery onto a real wall, live through the camera, before you commit to a nail.</p>
             </a>
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.arzDrzapps.flutter_glb_viewer_ar_pro&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #22c3ee"></div>
-              <img src="glb.jpeg" alt="GLB AR Viewer PRO" class="app-shot" loading="lazy" />
+              <img src="glb.webp" alt="GLB AR Viewer PRO" class="app-shot" loading="lazy" width="960" height="640" decoding="async" />
               <span class="app-tag mono">Android · 3D · Paid</span>
               <h3>GLB AR Viewer PRO</h3>
               <p>Ranked #4 top paid app in House and Home on Google Play. Any 3D model, in your room.</p>
             </a>
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.arzdrz.idcard_pdf_maker&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #ff7a45"></div>
-              <img src="https://play-lh.googleusercontent.com/rhR-LoSxuWCMpp_vxRIV4QTaAdJEUT4fbaL6UMc2lVR5xK0_geqyAvb2NETYJilIyA=s256-rw" alt="ID Card to PDF icon" loading="lazy" />
+              <img src="https://play-lh.googleusercontent.com/rhR-LoSxuWCMpp_vxRIV4QTaAdJEUT4fbaL6UMc2lVR5xK0_geqyAvb2NETYJilIyA=s256-rw" alt="ID Card to PDF icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">Android · #1 in search</span>
               <h3>ID Card to PDF</h3>
               <p>Front and back of any card on one printable page. The top result for "aadhaar to pdf".</p>
             </a>
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.arzdrz.pdf_to_booklets&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #3ee6a8"></div>
-              <img src="https://play-lh.googleusercontent.com/hbK2Sj7rpvYErfe3-CUvcg3l9JX72X7CR6nhudHjeOOcdG0b6LgU2YgtHoix0qX55VsM3CKPcl7nktmrP9p0=w240-h480-rw" alt="PDF and Images to Booklet icon" loading="lazy" />
+              <img src="https://play-lh.googleusercontent.com/hbK2Sj7rpvYErfe3-CUvcg3l9JX72X7CR6nhudHjeOOcdG0b6LgU2YgtHoix0qX55VsM3CKPcl7nktmrP9p0=w240-h480-rw" alt="PDF and Images to Booklet icon" loading="lazy" width="240" height="240" decoding="async" />
               <span class="app-tag mono">Android · Utilities</span>
               <h3>PDF &amp; Images to Booklet</h3>
               <p>Reorders pages for double sided printing so a folded stack comes out as a real booklet.</p>
             </a>
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.pixelapplogic.GyroAir&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #5b8cff"></div>
-              <img src="https://play-lh.googleusercontent.com/atKbAdMzLKsNJ6W3lbDy0b5syPt712jzg6RLzAr1p1ui6z87-oqKcHudFL8Xa8q6OLodes73UqXhnBSfotMbiA=w240-h480-rw" alt="Air Mouse Gyroair icon" loading="lazy" />
+              <img src="https://play-lh.googleusercontent.com/atKbAdMzLKsNJ6W3lbDy0b5syPt712jzg6RLzAr1p1ui6z87-oqKcHudFL8Xa8q6OLodes73UqXhnBSfotMbiA=w240-h480-rw" alt="Air Mouse Gyroair icon" loading="lazy" width="240" height="240" decoding="async" />
               <span class="app-tag mono">Android · Gyroscope</span>
               <h3>Air Mouse, Gyroair</h3>
               <p>Wave your phone and the cursor on your computer follows.</p>
             </a>
             <a class="app-card tilt" href="https://play.google.com/store/apps/details?id=com.arzdrz.pinspace&hl=en_IN" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #ff5fa2"></div>
-              <img src="https://play-lh.googleusercontent.com/YYVxmCC2xammRO3Cwu-t-z6_G9uvV5yB75zfCUkLk-_mNbcZBxGlTFlsLA1LGf_zvfqSmucr7pM60U5W2RE2PZE=w240-h480-rw" alt="Vision Board icon" loading="lazy" />
+              <img src="https://play-lh.googleusercontent.com/YYVxmCC2xammRO3Cwu-t-z6_G9uvV5yB75zfCUkLk-_mNbcZBxGlTFlsLA1LGf_zvfqSmucr7pM60U5W2RE2PZE=w240-h480-rw" alt="Vision Board icon" loading="lazy" width="240" height="240" decoding="async" />
               <span class="app-tag mono">Android · Mac</span>
               <h3>Vision Board</h3>
               <p>A mood board for goals. On Android, and since September 2026 a paid Mac app.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/pdf-images-to-booklet/id6794624542" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #c9c9d6"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a9/f2/b8/a9f2b8ec-cd17-1f9d-b5d2-f7b8f0b00e62/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="PDF and Images to Booklet for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a9/f2/b8/a9f2b8ec-cd17-1f9d-b5d2-f7b8f0b00e62/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="PDF and Images to Booklet for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Mac App Store</span>
               <h3>Booklet for Mac</h3>
               <p>The phone app, native on the desktop. Own window, StoreKit purchases, same codebase.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/vision-board-mood-board/id6812633506?mt=12" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #ffb547"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Features116/v4/6e/e2/e7/6ee2e7db-bf98-0d30-7adf-15aa80debeb5/721e011e-109f-4227-8978-1f8c6071c48f.png/256x256bb.png" alt="Vision Board for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Features116/v4/6e/e2/e7/6ee2e7db-bf98-0d30-7adf-15aa80debeb5/721e011e-109f-4227-8978-1f8c6071c48f.png/256x256bb.png" alt="Vision Board for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Paid</span>
               <h3>Vision Board for Mac</h3>
               <p>A paid Mac app since September 2026. Same codebase as the phone.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/dxf-file-viewer-converter/id6836603315" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #4fa3ff"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/65/e1/c5/65e1c5af-ff41-8cb1-d0ae-55b228df42c1/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="DXF Viewer for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/65/e1/c5/65e1c5af-ff41-8cb1-d0ae-55b228df42c1/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="DXF Viewer for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · CAD</span>
               <h3>DXF Viewer for Mac</h3>
               <p>Opens AutoCAD DXF drawings on a Mac, flat or turned in 3D, and measures them.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/skp-file-viewer-converter/id6836206926" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #ff6b5b"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e2/03/e6/e203e6c7-fd69-b514-551a-38f3909f618a/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="SKP Viewer for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e2/03/e6/e203e6c7-fd69-b514-551a-38f3909f618a/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="SKP Viewer for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · 3D</span>
               <h3>SKP Viewer for Mac</h3>
               <p>Opens SketchUp models without SketchUp. Orbit, measure and export.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/dicom-viewer-mri-ct-scans/id6836722738" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #38d6c4"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/42/95/e5/4295e5b3-11b1-5844-61ce-f68b757bcd60/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="DICOM Viewer for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/42/95/e5/4295e5b3-11b1-5844-61ce-f68b757bcd60/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="DICOM Viewer for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Medical</span>
               <h3>DICOM Viewer for Mac</h3>
               <p>Opens the CD from your MRI or CT scan. Scroll slices, adjust contrast, measure.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/poster-printer-big-prints/id6834724334" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #ff9f43"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f4/81/0d/f4810d2a-acee-04b5-92b2-ba569a89eeb2/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Poster Printer for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f4/81/0d/f4810d2a-acee-04b5-92b2-ba569a89eeb2/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Poster Printer for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Printing</span>
               <h3>Poster Printer for Mac</h3>
               <p>Splits any photo or PDF across A4 or Letter sheets so a home printer makes a wall size poster.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/photo-to-cross-stitch-pattern/id6836695434" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #e85d9a"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/b5/94/27b5945f-0dcd-eaf2-6d01-3d93917ab13c/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Cross Stitch for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/b5/94/27b5945f-0dcd-eaf2-6d01-3d93917ab13c/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Cross Stitch for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Craft</span>
               <h3>Cross Stitch for Mac</h3>
               <p>Turns a photo into a printable cross stitch chart, every square a real DMC thread.</p>
             </a>
             <a class="app-card tilt app-mac" href="https://apps.apple.com/in/app/address-label-maker/id6836695656" target="_blank" rel="noopener" data-cursor="Open">
               <div class="app-glow" style="--c: #8bc34a"></div>
-              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d5/49/4d/d5494d02-86bb-ba0f-6e08-28db432ebb6d/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Address Labels for Mac icon" loading="lazy" />
+              <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d5/49/4d/d5494d02-86bb-ba0f-6e08-28db432ebb6d/AppIcon-0-0-85-220-0-5-0-2x.png/256x256bb.png" alt="Address Labels for Mac icon" loading="lazy" width="256" height="256" decoding="async" />
               <span class="app-tag mono">macOS · Printing</span>
               <h3>Address Labels for Mac</h3>
               <p>Prints address labels onto standard label sheets, from a pasted list or your Contacts.</p>
@@ -962,7 +956,6 @@
               alt="Akshay CP, an interactive 3D animated portrait"
               loading="lazy"
               reveal="auto"
-              autoplay
               camera-controls
               disable-zoom
               touch-action="pan-y"
@@ -1046,34 +1039,34 @@
         <h2 id="recog-h" class="display split-chars">Wins &amp; proof</h2>
         <ul class="recog-list">
           <li>
-            <a href="https://www.tripo3d.ai/event/boss-fight-in-multiverse#allSubmissions" target="_blank" rel="noopener" data-img="challenge.jpeg">
+            <a href="https://www.tripo3d.ai/event/boss-fight-in-multiverse#allSubmissions" target="_blank" rel="noopener" data-img="challenge.webp">
               <span class="r-year mono">AI world</span><span class="r-title">Tripo 3D AI Contest Winner</span><span class="r-what">Boss Fight in Multiverse challenge</span><span class="r-arrow">↗</span>
             </a>
-            <img class="r-mobile" src="challenge.jpeg" alt="Tripo 3D AI challenge winner" loading="lazy" />
+            <img class="r-mobile" src="challenge.webp" alt="Tripo 3D AI challenge winner" loading="lazy" width="960" height="640" decoding="async" />
           </li>
           <li>
-            <a href="https://www.tripo3d.ai/event/2026-bit-to-atom-challenge" target="_blank" rel="noopener" data-img="tripo_bit_to_atom.jpeg">
+            <a href="https://www.tripo3d.ai/event/2026-bit-to-atom-challenge" target="_blank" rel="noopener" data-img="tripo_bit_to_atom.webp">
               <span class="r-year mono">AI world</span><span class="r-title">Best Visual Award</span><span class="r-what">Tripo Bit to Atom robot shell design, 2026</span><span class="r-arrow">↗</span>
             </a>
-            <img class="r-mobile" src="tripo_bit_to_atom.jpeg" alt="Bit to Atom Best Visual Award" loading="lazy" />
+            <img class="r-mobile" src="tripo_bit_to_atom.webp" alt="Bit to Atom Best Visual Award" loading="lazy" width="960" height="640" decoding="async" />
           </li>
           <li>
-            <a href="https://play.google.com/store/apps/details?id=com.arzDrzapps.flutter_glb_viewer_ar_pro&hl=en_IN" target="_blank" rel="noopener" data-img="glb.jpeg">
+            <a href="https://play.google.com/store/apps/details?id=com.arzDrzapps.flutter_glb_viewer_ar_pro&hl=en_IN" target="_blank" rel="noopener" data-img="glb.webp">
               <span class="r-year mono">Play</span><span class="r-title">#4 Top Paid, House &amp; Home</span><span class="r-what">GLB AR Viewer PRO, Google Play 2025</span><span class="r-arrow">↗</span>
             </a>
-            <img class="r-mobile" src="glb.jpeg" alt="GLB AR Viewer PRO" loading="lazy" />
+            <img class="r-mobile" src="glb.webp" alt="GLB AR Viewer PRO" loading="lazy" width="960" height="640" decoding="async" />
           </li>
           <li>
-            <a href="#experience" data-img="naac.jpeg">
+            <a href="#experience" data-img="naac.webp">
               <span class="r-year mono">College</span><span class="r-title">Farook College NAAC A++</span><span class="r-what">Technical implementation and support</span><span class="r-arrow">→</span>
             </a>
-            <img class="r-mobile" src="naac.jpeg" alt="Farook College NAAC A++" loading="lazy" />
+            <img class="r-mobile" src="naac.webp" alt="Farook College NAAC A++" loading="lazy" width="960" height="640" decoding="async" />
           </li>
           <li>
-            <a href="#experience" data-img="first_app.jpeg">
+            <a href="#experience" data-img="first_app.webp">
               <span class="r-year mono">Campus</span><span class="r-title">Campus Management Apps</span><span class="r-what">Attendance and academic operations</span><span class="r-arrow">→</span>
             </a>
-            <img class="r-mobile" src="first_app.jpeg" alt="Campus management app launch" loading="lazy" />
+            <img class="r-mobile" src="first_app.webp" alt="Campus management app launch" loading="lazy" width="960" height="689" decoding="async" />
           </li>
         </ul>
       </section>

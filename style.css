@@ -112,8 +112,6 @@ main, .footer { position: relative; z-index: 2; }
   padding: 0 var(--gut); border-bottom: 1px solid transparent;
   transition: transform 0.5s var(--ease), background 0.4s, border-color 0.4s;
 }
-.nav.is-hidden { transform: translateY(-110%); }
-.nav.is-solid { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--line-2); }
 .nav-logo { display: flex; align-items: center; font-family: var(--f-display); font-weight: 500; font-size: 19px; letter-spacing: -0.02em; }
 .logo-mark {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; margin-right: 10px;
@@ -135,9 +133,9 @@ main, .footer { position: relative; z-index: 2; }
 .menu {
   position: fixed; inset: 0; z-index: 99; background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(20px);
   display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 var(--gut);
-  clip-path: circle(0 at calc(100% - 40px) 32px); transition: clip-path 0.8s var(--ease);
+  clip-path: circle(0 at calc(100% - 40px) 32px); visibility: hidden; transition: clip-path 0.8s var(--ease), visibility 0s 0.8s;
 }
-.menu.is-open { clip-path: circle(150% at calc(100% - 40px) 32px); }
+.menu.is-open { visibility: visible; transition-delay: 0s; clip-path: circle(150% at calc(100% - 40px) 32px); }
 .menu a { font-family: var(--f-display); font-size: 46px; font-weight: 500; letter-spacing: -0.04em; }
 
 /* ---------- Buttons & links ---------- */
@@ -210,19 +208,13 @@ main, .footer { position: relative; z-index: 2; }
 }
 .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
 .hero-pills .hero-hey { margin-bottom: 0; }
-.hero-win {
-  display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 99px; font-size: 15px; font-weight: 500; color: #fff;
-  background: linear-gradient(90deg, var(--blue), var(--purple), var(--red)); background-size: 200% 100%;
-  animation: win-shift 6s linear infinite; box-shadow: 0 8px 24px -10px rgba(161, 66, 244, 0.6);
-}
-@keyframes win-shift { to { background-position: 200% 0; } }
 .hero-hey::before { content: "✦ NOW"; font-size: 11px; font-weight: 600; color: #fff; background: var(--ink); padding: 4px 9px; border-radius: 99px; letter-spacing: 0.04em; }
 .hero-name {
   display: block; font-family: var(--f-display); font-weight: 500; letter-spacing: -0.06em;
   font-size: clamp(56px, min(15vw, 23svh), 290px); line-height: 0.86; white-space: nowrap;
 }
 .hero-name .w { display: inline-block; white-space: nowrap; }
-.hero-name .ch { display: inline-block; will-change: transform, font-weight; }
+.hero-name .ch { display: inline-block; }
 .hero-bottom { margin-top: clamp(8px, 2svh, 24px); display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.4svh, 28px); }
 .hero-lede { max-width: 740px; text-wrap: balance; margin: 0; font-size: clamp(18px, 1.6vw, 22px); color: var(--ink-2); line-height: 1.4; }
 .hero-lede em { color: var(--ink); font-weight: 500; }
@@ -253,7 +245,7 @@ main, .footer { position: relative; z-index: 2; }
 
 /* ---------- Orbit row of icon circles ---------- */
 .orbit { position: relative; z-index: 2; height: 220px; overflow: hidden; }
-.orbit-track { position: absolute; left: 0; top: 50%; display: flex; gap: 10px; will-change: transform; }
+.orbit-track { position: absolute; left: 0; top: 50%; display: flex; gap: 10px; }
 .orb {
   flex: none; width: 96px; height: 96px; margin-top: -48px; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line-2); font-size: 28px; color: var(--ink);
@@ -358,7 +350,7 @@ main, .footer { position: relative; z-index: 2; }
 /* ---------- Apps horizontal ---------- */
 .apps { position: relative; }
 .apps-pin { height: 100vh; display: flex; align-items: center; padding-left: var(--gut); overflow: hidden; }
-.apps-row { display: flex; align-items: center; gap: 6vw; will-change: transform; }
+.apps-row { display: flex; align-items: center; gap: 6vw; }
 .apps-intro { flex: none; width: min(420px, 34vw); }
 .apps-intro .display { font-size: clamp(54px, 7vw, 120px); }
 .count-big { font-family: var(--f-display); font-weight: 500; font-size: 1.6em; color: var(--ink); letter-spacing: -0.04em; }
@@ -505,7 +497,7 @@ main, .footer { position: relative; z-index: 2; }
   .r-year { grid-column: 1 / -1; }
   .r-what { grid-column: 1; }
   .r-arrow { grid-row: 2; grid-column: 2; }
-  .r-mobile { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; margin-bottom: 24px; }
+  .r-mobile { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; margin-bottom: 24px; }
   .hover-img { display: none; }
   .timeline { padding-left: 44px; }
   .tl-item::before { left: -38px; }
@@ -516,16 +508,8 @@ main, .footer { position: relative; z-index: 2; }
   body { font-size: 16.5px; }
   .hide-sm { display: none; }
   .hero { padding-top: 96px; }
-  .hero-hey, .hero-win { font-size: 13px; white-space: nowrap; }
-  .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
-.hero-pills .hero-hey { margin-bottom: 0; }
-.hero-win {
-  display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 99px; font-size: 15px; font-weight: 500; color: #fff;
-  background: linear-gradient(90deg, var(--blue), var(--purple), var(--red)); background-size: 200% 100%;
-  animation: win-shift 6s linear infinite; box-shadow: 0 8px 24px -10px rgba(161, 66, 244, 0.6);
-}
-@keyframes win-shift { to { background-position: 200% 0; } }
-.hero-hey::before { font-size: 10px; }
+  .hero-hey { font-size: 13px; white-space: nowrap; }
+  .hero-hey::before { font-size: 10px; }
   .hero-name { font-size: 22vw; white-space: normal; line-height: 0.88; }
   .hero-actions { width: 100%; }
   .hero-actions .btn { flex: 1; padding-inline: 12px; }
@@ -557,7 +541,7 @@ main, .footer { position: relative; z-index: 2; }
   padding: 0 12px 0 24px; height: 62px; border-radius: 99px;
   transition: transform 0.5s var(--ease), background-color .24s, border-color .24s, box-shadow .24s, color .2s;
 }
-.nav, .nav.is-solid {
+.nav {
   border: 1px solid #ffffffcf;
   --frost: #f5f9ff70;
   background: transparent;
@@ -659,4 +643,16 @@ main, .footer { position: relative; z-index: 2; }
     -webkit-backdrop-filter: saturate(125%) blur(7px);
     backdrop-filter: saturate(125%) blur(7px);
   }
+}
+
+/* Keep the filter through the closing wipe, then release the full-screen surface. */
+.menu:not(.is-open) { animation: release-menu 0s 0.8s forwards; }
+@keyframes release-menu { to { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+.glass-idle {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.motion-idle, .motion-idle :is(.pulse, .typing i, .caret, .live-dot, .core-ring) {
+  animation-play-state: paused;
 }
