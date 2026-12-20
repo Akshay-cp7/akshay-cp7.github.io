@@ -546,7 +546,7 @@ main, .footer { position: relative; z-index: 2; }
 .stats-band { padding: clamp(48px, 8vh, 88px) var(--gut); position: relative; z-index: 1; background: linear-gradient(transparent, var(--bg) 110px, var(--bg) calc(100% - 110px), transparent); padding-block: clamp(96px, 14vh, 140px); }
 .stats-band .hero-stats { border-top: 0; padding-top: 0; }
 
-/* Liquid Glass top bar only. Keep the rim and light frost without SVG backdrops. */
+/* Liquid Glass navigation */
 .nav {
   --g-rim: inset 0 1px 1px #fff, inset 1px 0 2px #ffffffab, inset 0 -2px 3px #758abd30, 0 0 0 1px #304a8314;
   --g-lift: 0 14px 34px -14px #304d852e, 0 3px 8px #23396909;
@@ -559,37 +559,49 @@ main, .footer { position: relative; z-index: 2; }
 }
 .nav, .nav.is-solid {
   border: 1px solid #ffffffcf;
-  background: #f5f9ff70;
+  --frost: #f5f9ff70;
+  background: transparent;
   box-shadow: var(--g-rim), var(--g-lift);
   -webkit-backdrop-filter: saturate(135%) blur(4px);
   backdrop-filter: saturate(135%) blur(4px);
 }
 .nav::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
-  pointer-events: none; background: var(--g-shine); transition: opacity .24s;
+  pointer-events: none; background: var(--g-shine), var(--frost);
 }
 .nav.has-lens {
-  background: #f5f9ff21;
+  --frost: #f5f9ff21;
   backdrop-filter: url("#nav-lens") saturate(125%);
 }
-.nav.is-dark {
-  --g-rim: inset 0 1px 1px #ffffff21, inset 1px 0 2px #ffffff0a, inset 0 -2px 3px #0002, 0 0 0 1px #0001;
-  --g-lift: 0 14px 34px -14px #0004, 0 3px 8px #0001;
-  --ink: #fff; --ink-2: #f5f7ff; --mute: #e1e6f0;
-  background: #090e1bc2; border-color: #ffffff24; color: var(--ink);
+/* Cut the bright reflection out of the dark interval. Use the same
+   interval in each label's local coordinates, even across a single word. */
+.nav.split-tint::before {
+  --cut: linear-gradient(90deg, black var(--shade-start), transparent var(--shade-start) var(--shade-end), black var(--shade-end));
+  -webkit-mask-image: var(--cut);
+  mask-image: var(--cut);
 }
-.nav.is-dark::before { opacity: 0; }
+.nav.split-tint::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent var(--shade-start), #090e1bc2 var(--shade-start) var(--shade-end), transparent var(--shade-end));
+}
+.nav .split-tint {
+  background-image: linear-gradient(90deg, currentColor var(--shade-start), white var(--shade-start) var(--shade-end), currentColor var(--shade-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 .nav .nav-now { transition: color .2s; }
 .nav .nav-cta { transition: background-color .2s, color .2s; }
-.nav.is-dark .nav-cta { color: #121318; }
-.nav.is-dark .nav-links a:not(.nav-cta):hover::before { background: #ffffff18; }
+.nav .nav-cta.on-dark { background: #fff; color: #121318; }
+.nav-links a.split-tint:not(.nav-cta):hover::before { background: #ffffff18; }
 .nav .nav-burger {
   background: linear-gradient(145deg, #ffffffbc, #e5eeff42);
   border-color: #ffffffcc;
   box-shadow: var(--g-rim);
   transition: background-color .24s, border-color .24s, box-shadow .24s;
 }
-.nav.is-dark .nav-burger { background: #ffffff0d; border-color: #ffffff36; }
+.nav .nav-burger.on-dark { --ink: #fff; background: #161b2bcc; border-color: #ffffff36; }
 .nav.is-hidden { transform: translateY(-155%); }
 .nav-links a:not(.nav-cta) { position: relative; }
 .nav-links a:not(.nav-cta)::before {
@@ -599,3 +611,52 @@ main, .footer { position: relative; z-index: 2; }
 }
 .nav-links a:not(.nav-cta):hover::before { opacity: 1; scale: 1; }
 @media (max-width: 960px) { .nav { height: 56px; padding-inline: 16px 6px; } }
+
+/* Small lenses and shipped apps share a cool rim and a warm trailing edge. */
+:is(.btn-ghost, .pills span, .tech-cloud span, #apps .app-card) {
+  --edge: inset 0 1px 1px #fff, inset 1.5px 0 2px #87cfff70,
+    inset -1.5px -1px 2px #f3abd94d, inset 0 -2px 4px #5273a526;
+  --lift: 0 4px 12px -5px #27427138;
+  --reflection: radial-gradient(ellipse 37% 4px at 25% 0, white, transparent),
+    linear-gradient(155deg, #ffffff99, #dce9ff30 48%, #ffffff57);
+  --spark: radial-gradient(ellipse 65% 105% at var(--glint, 24% 0%), #fff9, transparent);
+  position: relative;
+  background: var(--spark), var(--reflection), #edf3fc99;
+  border-color: #aabbd44a;
+  box-shadow: var(--edge), var(--lift);
+}
+:is(.btn-ghost, .pills span, .tech-cloud span) {
+  -webkit-backdrop-filter: saturate(135%) blur(5px);
+  backdrop-filter: saturate(135%) blur(5px);
+}
+:is(.btn-ghost, .pills span, .tech-cloud span).has-lens {
+  background-color: #eaf2ff52;
+  backdrop-filter: var(--lens) saturate(125%);
+}
+.tech-cloud span:hover {
+  --spark: radial-gradient(ellipse 65% 105% at var(--glint, 24% 0%), #ffffff30, transparent);
+  --reflection: linear-gradient(155deg, #28364af5, #090e1bf5);
+}
+.btn-ghost:hover::before {
+  background: radial-gradient(90px at var(--glint, 24% 0%), #ffffff36, transparent), var(--accent);
+  box-shadow: var(--edge);
+}
+#apps .app-card {
+  --lift: 0 12px 26px -18px #304d8545;
+  --spark: radial-gradient(200px at var(--glint, 24% 0%), #fff9, transparent);
+  background-color: #f4f7fce6;
+}
+#apps .app-card:hover { --lift: 0 30px 60px -30px #1213174d; }
+#apps .app-more {
+  --edge: inset 0 1px 2px #ffffff80, inset 2px 0 3px #87cfff55, inset -2px -1px 3px #f3abd940;
+  --spark: radial-gradient(210px at var(--glint, 24% 0%), #ffffff1c, transparent);
+  --reflection: linear-gradient(150deg, #779fdb26, transparent 55%, #ba89fa12);
+  background-color: #090e1bf5;
+}
+@media (min-width: 961px) and (hover: hover) and (pointer: fine) {
+  #apps .app-card:not(.app-more) { background-color: #edf3fc80; }
+  #apps .app-card {
+    -webkit-backdrop-filter: saturate(125%) blur(7px);
+    backdrop-filter: saturate(125%) blur(7px);
+  }
+}

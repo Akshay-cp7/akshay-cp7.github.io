@@ -438,29 +438,54 @@
      Nav, menu, progress, clock
      ------------------------------------------------------------------------ */
   const nav = $(".nav"), burger = $(".nav-burger"), menu = $(".menu");
-  // Observe the resting bar footprint even while the nav slides out of view.
+  // Sample the resting text line even while the bar slides out. The dark
+  // panels are in separate rows, so only one can cross this line at a time.
   const darkPanels = $$(".card-dark, .phone, .app-more");
-  const underNav = new Set();
-  let panelObserver;
+  const navItems = $$(".logo-word, #nav-section, .nav-links a, .nav-burger", nav);
+  let panelObserver, navPanel;
   function updateNavTint() {
-    nav.classList.toggle("is-dark", underNav.size > 0 && !menu.classList.contains("is-open"));
+    const panel = navPanel && !menu.classList.contains("is-open") && navPanel.getBoundingClientRect();
+    const targets = [nav, ...navItems];
+    const border = nav.clientLeft;
+    const boxes = panel ? targets.map(el => el.getBoundingClientRect()) : [];
+    targets.forEach((el, i) => {
+      const box = boxes[i];
+      const overlap = box && box.width && panel.left < box.right && panel.right > box.left;
+      const control = el.matches(".nav-cta, .nav-burger");
+      if (control) {
+        const center = box && box.left + box.width / 2;
+        el.classList.toggle("on-dark", !!overlap && center >= panel.left && center <= panel.right);
+      } else if (overlap) {
+        const origin = box.left + (el === nav ? border : 0);
+        el.style.setProperty("--shade-start", (panel.left - origin) + "px");
+        el.style.setProperty("--shade-end", (panel.right - origin) + "px");
+        el.classList.add("split-tint");
+      } else {
+        el.classList.remove("split-tint");
+      }
+    });
   }
   function observeNavBackdrop() {
     panelObserver?.disconnect();
-    underNav.clear();
-    const top = nav.offsetTop, left = nav.offsetLeft;
-    const bottom = top + nav.offsetHeight - document.documentElement.clientHeight;
+    navPanel = null;
+    updateNavTint();
+    const y = Math.round(nav.offsetTop + nav.offsetHeight / 2);
+    const bottom = y + 1 - document.documentElement.clientHeight;
     panelObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting) underNav.add(entry.target);
-        else underNav.delete(entry.target);
+        if (entry.isIntersecting) navPanel = entry.target;
+        else if (entry.target === navPanel) navPanel = null;
       }
       updateNavTint();
-    }, { rootMargin: `-${top}px -${left}px ${bottom}px -${left}px` });
+    }, { rootMargin: `-${y}px 0px ${bottom}px 0px` });
     darkPanels.forEach(panel => panelObserver.observe(panel));
   }
   observeNavBackdrop();
   addEventListener("resize", observeNavBackdrop);
+  // The last banner can move horizontally while still intersecting.
+  $(".apps-track").addEventListener("scroll", () => {
+    if (navPanel?.matches(".app-more")) updateNavTint();
+  }, { passive: true });
 
   // Safari and Firefox can parse url() without actually filtering the backdrop.
   const rim = $("#nav-lens feImage");
@@ -468,10 +493,14 @@
       window.ResizeObserver && CSS.supports("backdrop-filter", 'url("#nav-lens")')) {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    let timer;
-    function updateLens() {
-      const w = nav.offsetWidth, h = nav.offsetHeight;
-      if (!w || !h || (canvas.width === w && canvas.height === h)) return;
+    const template = rim.parentNode.cloneNode(true);
+    const capsules = $$(".btn-ghost, .pills span, .tech-cloud span");
+    const sizes = new WeakMap();
+    function updateLens(el, filter) {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const size = w + "x" + h;
+      if (!w || !h || sizes.get(el) === size) return;
+      sizes.set(el, size);
       canvas.width = w;
       canvas.height = h;
       const pixels = ctx.createImageData(w, h);
@@ -491,17 +520,53 @@
         }
       }
       ctx.putImageData(pixels, 0, 0);
-      rim.setAttribute("href", canvas.toDataURL());
-      nav.classList.add("has-lens");
+      filter.querySelector("feImage").setAttribute("href", canvas.toDataURL());
+      // Keep the smaller lenses shallow enough to leave the text area clear.
+      if (el !== nav) {
+        $$("feDisplacementMap", filter).forEach((map, i) =>
+          map.setAttribute("scale", h * 0.27 + 1.4 - i * 1.4));
+        el.style.setProperty("--lens", `url("#${filter.id}")`);
+      }
+      el.classList.add("has-lens");
     }
     if (ctx) {
-      updateLens();
-      new ResizeObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(updateLens, 100);
-      }).observe(nav, { box: "border-box" });
+      const filters = new Map([[nav, rim.parentNode]]);
+      let timer;
+      const observer = new ResizeObserver(entries => {
+        for (const { target } of entries) {
+          if (target === nav && sizes.has(nav)) {
+            clearTimeout(timer);
+            timer = setTimeout(() => updateLens(nav, filters.get(nav)), 100);
+          } else updateLens(target, filters.get(target));
+        }
+      });
+      observer.observe(nav, { box: "border-box" });
+      // Build each map only near the viewport, then track font/size changes.
+      const nearby = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          nearby.unobserve(target);
+          const filter = template.cloneNode(true);
+          filter.id = "capsule-lens-" + filters.size;
+          filters.set(target, filter);
+          rim.parentNode.parentNode.append(filter);
+          observer.observe(target, { box: "border-box" });
+        }
+      }, { rootMargin: "200px" });
+      capsules.forEach(el => nearby.observe(el));
     }
   }
+
+  if (FINE && !REDUCE) {
+    $$(".btn-ghost, .pills span, .tech-cloud span, #apps .app-card").forEach(el => {
+      el.addEventListener("pointermove", e => {
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--glint", `${e.clientX - rect.left}px ${e.clientY - rect.top}px`);
+      });
+      el.addEventListener("pointerleave", () => el.style.removeProperty("--glint"));
+    });
+  }
+
   function closeMenu() {
     menu.classList.remove("is-open");
     updateNavTint();
@@ -931,6 +996,9 @@
         const dist = () => row.scrollWidth - (innerWidth - row.getBoundingClientRect().left);
         const tw = gsap.to(row, {
           x: () => -dist(), ease: "none",
+          onUpdate: () => {
+            if (navPanel?.matches(".app-more")) updateNavTint();
+          },
           scrollTrigger: {
             trigger: ".apps", pin: ".apps-pin", start: "top top", end: () => "+=" + dist(), scrub: 1, invalidateOnRefresh: true,
             onUpdate: (st) => {
