@@ -1054,7 +1054,7 @@
         const tw = gsap.to(row, {
           x: () => -dist(), ease: "none",
           scrollTrigger: {
-            trigger: ".apps", pin: ".apps-pin", start: "top top", end: () => "+=" + dist(), scrub: 1, invalidateOnRefresh: true,
+            trigger: ".apps", pin: ".apps-pin", start: "top top", end: () => "+=" + dist(), scrub: 1, invalidateOnRefresh: true, refreshPriority: 1,
             onUpdate: (st) => {
               const v = clamp(st.getVelocity() / 400, -6, 6);
               gsap.to(".app-card", { skewX: -v * 0.6, duration: 0.4, overwrite: "auto" });
@@ -1063,6 +1063,8 @@
         });
         return () => tw.kill();
     });
+    // The pinned apps row adds scroll length; re-measure later triggers (ESTAZY chart etc.) in page order.
+    ScrollTrigger.sort(); ScrollTrigger.refresh();
 
     // Which section are we in: morph the particles, recolour, update the nav label
     const label = $("#nav-section");
