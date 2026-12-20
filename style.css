@@ -185,7 +185,7 @@ main, .footer { position: relative; z-index: 2; }
 /* ---------- Hero ---------- */
 .hero {
   min-height: 100svh; padding: clamp(80px, 10svh, 106px) var(--gut) 28px; display: grid; position: relative; overflow: hidden;
-  grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto 1fr; grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 2.6svh, 30px); isolation: isolate; text-align: center;
 }
 /* Fade the fixed canvas at the actual grid rows as the hero scrolls. */
@@ -198,11 +198,12 @@ main, .footer { position: relative; z-index: 2; }
   background: linear-gradient(to top, transparent, var(--bg) 7svh);
 }
 .hero::after {
-  grid-area: 3 / 1 / -1 / -1; inset-block: -9svh -28px;
+  grid-area: 4 / 1 / -1 / -1; inset-block: -9svh -28px;
   background: linear-gradient(transparent, var(--bg) 9svh);
 }
 .hero-top { display: flex; justify-content: space-between; color: var(--mute); }
-.hero-title { margin: 0; align-self: center; }
+.hero-title { margin: 0; grid-row: 3; }
+.hero-bottom { grid-row: 4; }
 .hero-hey {
   display: inline-flex; align-items: center; gap: 8px; color: var(--ink); margin-bottom: 22px; font-family: var(--f-body); font-size: 15px;
   padding: 6px 14px 6px 6px; border-radius: 99px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(8px);
@@ -222,7 +223,7 @@ main, .footer { position: relative; z-index: 2; }
 }
 .hero-name .w { display: inline-block; white-space: nowrap; }
 .hero-name .ch { display: inline-block; will-change: transform, font-weight; }
-.hero-bottom { display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.4svh, 28px); }
+.hero-bottom { margin-top: clamp(8px, 2svh, 24px); display: flex; flex-direction: column; align-items: center; gap: clamp(16px, 2.4svh, 28px); }
 .hero-lede { max-width: 740px; text-wrap: balance; margin: 0; font-size: clamp(18px, 1.6vw, 22px); color: var(--ink-2); line-height: 1.4; }
 .hero-lede em { color: var(--ink); font-weight: 500; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
