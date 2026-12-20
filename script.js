@@ -310,7 +310,7 @@
     /* ---- Per section look ---- */
     // Google palette dashes; m = how much of the full palette shows through the section colours
     const LOOK = {
-      galaxy: { x: 0, y: -0.2, s: 1, a: "#3279f9", b: "#a142f4", m: 1, tilt: 0.5, spin: 0.05, accent: "#3279f9" },
+      galaxy: { x: 0, y: 0.8, s: 1, a: "#3279f9", b: "#a142f4", m: 1, tilt: 0.5, spin: 0.05, accent: "#3279f9" },
       bird:   { x: -3.4, y: 0, s: 1, o: 0.5, a: "#3279f9", b: "#a142f4", m: 0.15, accent: "#3279f9" },
       bubble: { x: 3.4, y: 0, s: 1, o: 0.5, a: "#34a853", b: "#3279f9", m: 0.1, accent: "#188038" },
       one:    { x: -3.4, y: 0, s: 1, o: 0.5, a: "#ea4335", b: "#fbbc04", m: 0.1, accent: "#d93025" },
@@ -474,11 +474,27 @@
   /* ------------------------------------------------------------------------
      Cursor, magnetic, tilt, scramble, spotlight
      ------------------------------------------------------------------------ */
-  if (FINE && !REDUCE) {
-    document.documentElement.classList.add("has-cursor");
+  if (FINE && !REDUCE && HAS_GSAP) {
     const cur = $(".cursor"), dot = $(".cursor-dot"), ring = $(".cursor-ring"), label = $(".cursor-label");
     let rx = mouse.x, ry = mouse.y;
+    const root = document.documentElement;
+    const hideCursor = () => root.classList.remove("has-cursor");
+    // Use the native pointer wherever the largest ring would be clipped.
+    document.addEventListener("pointermove", (e) => {
+      const { clientX: x, clientY: y } = e;
+      if (e.pointerType !== "mouse" || Math.min(x, y, innerWidth - x, innerHeight - y) < 43) {
+        hideCursor();
+      } else if (!root.classList.contains("has-cursor")) {
+        rx = x;
+        ry = y;
+        root.classList.add("has-cursor");
+      }
+    });
+    document.addEventListener("pointerleave", hideCursor);
+    window.addEventListener("blur", hideCursor);
+    window.addEventListener("resize", hideCursor);
     gsap.ticker.add(() => {
+      if (!root.classList.contains("has-cursor")) return;
       rx = lerp(rx, mouse.x, 0.18);
       ry = lerp(ry, mouse.y, 0.18);
       dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
@@ -492,8 +508,6 @@
       else if (t.matches("input:not([type=radio]), textarea")) cur.classList.add("is-text");
       else cur.classList.add("is-link");
     });
-    document.addEventListener("pointerleave", () => gsap.to(cur, { opacity: 0, duration: 0.3 }));
-    document.addEventListener("pointerenter", () => gsap.to(cur, { opacity: 1, duration: 0.3 }));
 
     $$(".magnetic").forEach((el) => {
       const inner = el.firstElementChild;
@@ -950,7 +964,7 @@
   const heroLede = splitWords($(".hero-lede"));
   gsap.set(nameChars, { yPercent: 115 });
   gsap.set(heroLede.map((w) => w.el), { yPercent: 110 });
-  gsap.set([".hero-pills", ".hero-actions .btn", ".hero-stats > div", ".hero-top", ".nav", ".scroll-cue"], { opacity: 0, y: 20 });
+  gsap.set([".hero-pills", ".hero-actions .btn", ".hero-top", ".nav", ".scroll-cue"], { opacity: 0, y: 20 });
 
   const loadNum = $("#loader-num"), loadBar = $("#loader-bar");
   const prog = { v: 0 };
@@ -989,7 +1003,7 @@
       .to(nameChars, { yPercent: 0, duration: 1.3, ease: "power4.out", stagger: 0.045 }, "-=0.65")
       .to(".hero-pills, .hero-top, .nav", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "<0.2")
       .to(heroLede.map((w) => w.el), { yPercent: 0, duration: 1, ease: "power3.out", stagger: { each: 0.01 } }, "<0.2")
-      .to(".hero-actions .btn, .hero-stats > div, .scroll-cue", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 }, "<0.3")
+      .to(".hero-actions .btn, .scroll-cue", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 }, "<0.3")
       .add(() => $$(".hero [data-count]").forEach((el, i) => countUp(el, i * 0.1)), "<");
   });
 
