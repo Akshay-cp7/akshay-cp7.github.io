@@ -555,6 +555,21 @@
     <a href="#main" class="skip">Skip to content</a>
 
     <!-- Navigation -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+      <defs>
+        <filter id="nav-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage preserveAspectRatio="none" result="rim" />
+          <feDisplacementMap in="SourceGraphic" in2="rim" scale="26" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red" />
+          <feDisplacementMap in="SourceGraphic" in2="rim" scale="24" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="green" />
+          <feDisplacementMap in="SourceGraphic" in2="rim" scale="22" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="blue" />
+          <feComposite in="red" in2="green" operator="arithmetic" k2="1" k3="1" result="rg" />
+          <feComposite in="rg" in2="blue" operator="arithmetic" k2="1" k3="1" />
+        </filter>
+      </defs>
+    </svg>
     <header class="nav" role="banner">
       <a href="#home" class="nav-logo magnetic" aria-label="Akshay CP, back to top">
         <span class="logo-mark">AC</span><span class="logo-word">Akshay&nbsp;CP</span>

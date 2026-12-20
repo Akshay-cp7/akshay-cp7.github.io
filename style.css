@@ -546,20 +546,34 @@ main, .footer { position: relative; z-index: 2; }
 .stats-band { padding: clamp(48px, 8vh, 88px) var(--gut); position: relative; z-index: 1; background: linear-gradient(transparent, var(--bg) 110px, var(--bg) calc(100% - 110px), transparent); padding-block: clamp(96px, 14vh, 140px); }
 .stats-band .hero-stats { border-top: 0; padding-top: 0; }
 
-/* Liquid Glass top bar only (20 Dec 2026, from Astra's glass pass; rest of the site unchanged). */
+/* Liquid Glass top bar only. Keep the rim and light frost without SVG backdrops. */
 .nav {
   --g-rim: inset 0 1px 1px #fff, inset 1px 0 2px #ffffffab, inset 0 -2px 3px #758abd30, 0 0 0 1px #304a8314;
   --g-lift: 0 14px 34px -14px #304d852e, 0 3px 8px #23396909;
-  --g-ice: linear-gradient(140deg, #ffffffc9, #ffffff52 46%, #e5eeff69 79%, #ffffffac);
+  --g-shine: radial-gradient(ellipse 32% 7px at 22% 0, #fff 10%, transparent),
+    radial-gradient(ellipse 22% 5px at 84% 100%, #ffffffed, transparent),
+    linear-gradient(to bottom, #ffffff14 12%, #ffffffa8 38% 62%, #ffffff14 88%);
   top: 12px; inset-inline: max(12px, calc(var(--gut) - 24px));
   padding: 0 12px 0 24px; height: 62px; border-radius: 99px;
-  border: 1px solid #ffffffbf; background: var(--g-ice), #ffffff33;
-  box-shadow: var(--g-rim), var(--g-lift);
-  -webkit-backdrop-filter: saturate(145%) blur(13px); backdrop-filter: saturate(145%) blur(13px);
   transition: transform 0.5s var(--ease), background 0.4s;
 }
+.nav, .nav.is-solid {
+  border: 1px solid #ffffffcf;
+  background: var(--g-shine), #f5f9ff70;
+  box-shadow: var(--g-rim), var(--g-lift);
+  -webkit-backdrop-filter: saturate(135%) blur(4px);
+  backdrop-filter: saturate(135%) blur(4px);
+}
+.nav.has-lens {
+  background: var(--g-shine), #f5f9ff21;
+  backdrop-filter: url("#nav-lens") saturate(125%);
+}
+.nav .nav-burger {
+  background: linear-gradient(145deg, #ffffffbc, #e5eeff42);
+  border-color: #ffffffcc;
+  box-shadow: var(--g-rim);
+}
 .nav.is-hidden { transform: translateY(-155%); }
-.nav.is-solid { background: var(--g-ice), #f5f9ff91; border-color: #ffffffdb; -webkit-backdrop-filter: saturate(145%) blur(13px); backdrop-filter: saturate(145%) blur(13px); }
 .nav-links a:not(.nav-cta) { position: relative; }
 .nav-links a:not(.nav-cta)::before {
   content: ""; position: absolute; inset: -8px -12px; z-index: -1;

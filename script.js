@@ -438,6 +438,46 @@
      Nav, menu, progress, clock
      ------------------------------------------------------------------------ */
   const nav = $(".nav"), burger = $(".nav-burger"), menu = $(".menu");
+  // Safari and Firefox can parse url() without actually filtering the backdrop.
+  const rim = $("#nav-lens feImage");
+  if (nav && rim && /Chrom(?:e|ium)\//.test(navigator.userAgent) &&
+      window.ResizeObserver && CSS.supports("backdrop-filter", 'url("#nav-lens")')) {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    let timer;
+    function updateLens() {
+      const w = nav.offsetWidth, h = nav.offsetHeight;
+      if (!w || !h || (canvas.width === w && canvas.height === h)) return;
+      canvas.width = w;
+      canvas.height = h;
+      const pixels = ctx.createImageData(w, h);
+      const r = h / 2;
+      for (let y = 0, i = 0; y < h; y++) {
+        const dy = y + 0.5 - r;
+        for (let x = 0; x < w; x++, i += 4) {
+          // Normal from the nearest point on the capsule's horizontal axis.
+          const dx = x + 0.5 - clamp(x + 0.5, r, w - r);
+          const distance = Math.hypot(dx, dy);
+          const t = clamp((distance / r - 0.36) / 0.64, 0, 1);
+          // Sample inward by up to 11px. The three SVG scales split only the rim.
+          const bend = 116 * t * t * (3 - 2 * t) / (distance || 1);
+          pixels.data[i] = 127.5 - dx * bend;
+          pixels.data[i + 1] = 127.5 - dy * bend;
+          pixels.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+      rim.setAttribute("href", canvas.toDataURL());
+      nav.classList.add("has-lens");
+    }
+    if (ctx) {
+      updateLens();
+      new ResizeObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(updateLens, 100);
+      }).observe(nav, { box: "border-box" });
+    }
+  }
   function closeMenu() {
     menu.classList.remove("is-open");
     menu.setAttribute("aria-hidden", "true");
