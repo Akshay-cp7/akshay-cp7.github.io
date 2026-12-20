@@ -438,6 +438,30 @@
      Nav, menu, progress, clock
      ------------------------------------------------------------------------ */
   const nav = $(".nav"), burger = $(".nav-burger"), menu = $(".menu");
+  // Observe the resting bar footprint even while the nav slides out of view.
+  const darkPanels = $$(".card-dark, .phone, .app-more");
+  const underNav = new Set();
+  let panelObserver;
+  function updateNavTint() {
+    nav.classList.toggle("is-dark", underNav.size > 0 && !menu.classList.contains("is-open"));
+  }
+  function observeNavBackdrop() {
+    panelObserver?.disconnect();
+    underNav.clear();
+    const top = nav.offsetTop, left = nav.offsetLeft;
+    const bottom = top + nav.offsetHeight - document.documentElement.clientHeight;
+    panelObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) underNav.add(entry.target);
+        else underNav.delete(entry.target);
+      }
+      updateNavTint();
+    }, { rootMargin: `-${top}px -${left}px ${bottom}px -${left}px` });
+    darkPanels.forEach(panel => panelObserver.observe(panel));
+  }
+  observeNavBackdrop();
+  addEventListener("resize", observeNavBackdrop);
+
   // Safari and Firefox can parse url() without actually filtering the backdrop.
   const rim = $("#nav-lens feImage");
   if (nav && rim && /Chrom(?:e|ium)\//.test(navigator.userAgent) &&
@@ -480,6 +504,7 @@
   }
   function closeMenu() {
     menu.classList.remove("is-open");
+    updateNavTint();
     menu.setAttribute("aria-hidden", "true");
     burger.setAttribute("aria-expanded", "false");
     if (lenis && !document.body.classList.contains("is-loading")) lenis.start();
@@ -488,6 +513,7 @@
     const open = !menu.classList.contains("is-open");
     if (!open) return closeMenu();
     menu.classList.add("is-open");
+    updateNavTint();
     menu.setAttribute("aria-hidden", "false");
     burger.setAttribute("aria-expanded", "true");
     if (lenis) lenis.stop();
