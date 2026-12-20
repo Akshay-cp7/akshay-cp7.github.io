@@ -199,7 +199,7 @@ main, .footer { position: relative; z-index: 2; }
 }
 .hero::after {
   grid-area: 4 / 1 / -1 / -1; inset-block: -9svh -28px;
-  background: linear-gradient(transparent, var(--bg) 9svh);
+  background: linear-gradient(transparent, var(--bg) 9svh, var(--bg) 55%, transparent);
 }
 .hero-top { display: flex; justify-content: space-between; color: var(--mute); }
 .hero-title { margin: 0; grid-row: 3; }
@@ -543,5 +543,5 @@ main, .footer { position: relative; z-index: 2; }
 }
 
 /* Numbers live in their own band below the hero (20 Dec 2026: hero felt cluttered). */
-.stats-band { padding: clamp(48px, 8vh, 88px) var(--gut); position: relative; z-index: 1; background: linear-gradient(transparent, var(--bg) 40px, var(--bg) calc(100% - 40px), transparent); }
+.stats-band { padding: clamp(48px, 8vh, 88px) var(--gut); position: relative; z-index: 1; background: linear-gradient(transparent, var(--bg) 110px, var(--bg) calc(100% - 110px), transparent); padding-block: clamp(96px, 14vh, 140px); }
 .stats-band .hero-stats { border-top: 0; padding-top: 0; }
