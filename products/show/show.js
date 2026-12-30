@@ -14,48 +14,67 @@ function inr(n){var s=String(Math.round(n));return'\u20B9'+(s.length<4?s:s.slice
 function price(e,from,to,t){var v=inr(lerp(from,to,out5(t)));if(e._v!==v){e._v=v;e.textContent=v}}
 var spin=0;
 
-/* 1. The car stops, the wheel does not, the wheel becomes the watch */
-function wheel(el){
-  var q=function(s){return $(s,el)},car=q('.car'),rw=q('.rw'),fw=q('.fw'),wt=q('.wt'),rim=$$('.rim',el),rb=$$('.rimb',el),rot=q('.rot'),rotb=q('.rotb'),
-  hs=$$('.hand',el),glow=q('.glow'),sw=q('.sword'),scr=q('.scrim'),emb=q('.embs'),c1=q('.c1'),c2=q('.c2'),c3=q('.c3'),c4=q('.c4'),c5=q('.c5'),was=q('.was i'),now=q('.now'),hit=q('.hit'),floor=q('.floor'),
-  th=0,om=-400,pt=0,wide=false,ar=1.5,CW,k,Hw,Rr,B=720,from=+now.dataset.from,to=+now.dataset.to;
-  function size(){CW=vw<820?vw*1.72:Math.min(vw*.84,vh*1.7);k=CW/1536;Hw=Math.min(vh*(vw<vh?.61:.57),vw*1.42);
-    car.style.width=CW+'px';wide=vw>vh;ar=wide?2/3:1.5;var h=Math.max(vw,vh/ar);sw.style.width=h+'px';sw._w=h;var ws=wide?sw.dataset.wide:sw._s||(sw._s=sw.dataset.src||sw.getAttribute('src'));if(!sw._s)sw._s=sw.dataset.src;if(sw.dataset.src)sw.dataset.src=ws;else if(sw.getAttribute('src')!==ws)sw.src=ws;Rr=285*k}
-  function clock(){var d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
-    [h*30,m*6,s*6].forEach(function(a,i){hs[i].setAttribute('transform','rotate('+a.toFixed(2)+')')})}
-  hit.addEventListener('click',function(){om-=900});var lx=null;
-  hit.addEventListener('pointerdown',function(e){lx=e.clientX});hit.addEventListener('pointermove',function(e){if(lx!=null){om+=(e.clientX-lx)*9;lx=e.clientX}});
-  ['pointerup','pointercancel','pointerleave'].forEach(function(n){hit.addEventListener(n,function(){lx=null})});
+/* 1. The car stops, its wheel keeps spinning, and the wheel is a watch */
+function car(el){
+  var q=function(s){return $(s,el)},cr=q('.car'),rw=q('.rw'),wt=q('.wt'),body=q('.body'),hands=q('.hands'),ty=q('.wt .ty'),rot=$$('.rot',el),blr=$$('.rotb',el),hs=$$('.hand',el),
+  glow=q('.glow'),floor=q('.floor'),c1=q('.c1'),c2=q('.c2'),c3=q('.c3'),c4=q('.c4'),c5=q('.c5'),was=q('.was i'),now=q('.now'),hit=q('.hit'),
+  th=0,om=-1150,pt=0,wide=false,CW,k,Hw,from=+now.dataset.from,to=+now.dataset.to,cxw=438.5,cyw=755,TB=972;
+  function size(){wide=vw>vh;CW=vw<820?vw*1.72:Math.min(vw*.84,vh*1.7);k=CW/1536;Hw=Math.min(vh*(wide?.57:.60),vw*1.36);cr.style.width=CW+'px'}
+  spinner(hit,function(d){om+=d});
   return{size:size,len:5.1,hold:2.42,frame:function(dt,f,s){
-    /* film */
-    var drive=out(p01(f,0,1.55)),push=io(p01(f,2.45,3.5)),pull=io(p01(f,3.6,4.8)),morph=io(p01(f,3.0,3.42));
-    var Rmax=Math.min(vw,vh)*.66*2*450/391, Rfin=Hw/1500*391*2*450/391;
-    var S=push<1?elerp(Rr,Rmax,push):elerp(Rmax,Rfin,pull);
-    var restX=vw<820?vw*.44:vw*.5-CW*.5+307*k,restY=vh*(wide?.62:.55);
-    var cx=lerp(restX+(1-drive)*vw*(wide?1.15:1.25),vw*.5,push),cy=lerp(restY,vh*.41,push);
-    /* scroll keys: 0 watch, 1 swordsman, 2 price */
-    var a=io(p01(s,.16,.36)),b=io(p01(s,.60,.78)),sc=1;
-    sc=lerp(1,wide?.72:.56,a);sc=lerp(sc,wide?.68:.66,b);cx=lerp(cx,vw*(wide?.64:.67),a);cx=lerp(cx,vw*.5,b);cy=lerp(cy,vh*(wide?.33:.27),a);cy=lerp(cy,vh*(wide?.255:.29),b);S*=sc;
-    /* spin */
-    var idle=f<3?-400:-46;om+=(idle-om)*Math.min(1,dt*(f<3?3:1.05));om-=spin*2.2*dt*60*.12;om=cl(om,-1500,1500);th=(th+om*dt)%360;
-    var bl=io(p01(Math.abs(om),260,1100))*.95+.14*io(p01(Math.abs(om),200,390));
-    var ks=S/285,ca=(1-io(p01(f,2.95,3.4)));
-    O(car,ca);if(ca>0){var dip=Math.sin(p01(f,1.3,1.95)*Math.PI)*.35;T(car,cx-307*ks,cy-(589-250)*ks,ks/k,-dip);}
-    O(rw,ca);if(ca>0)T(rw,cx+(1276.5-307)*ks-S/2,cy-S/2,S/B);
-    O(fw,(1-morph)*(f>0?1:0));if(morph<1)T(fw,cx-S/2,cy-S/2,S/B);
-    rim.forEach(function(e){e.style.transform='rotate('+th.toFixed(2)+'deg)'});rb.forEach(function(e){O(e,bl)});
-    O(wt,morph);if(morph>0){var ws=S*391/450/2/391;T(wt,cx-404.5*ws,cy-680.5*ws,ws);rot.style.transform='rotate('+th.toFixed(2)+'deg)';O(rotb,bl);clock()}
-    O(floor,ca*.9);O(glow,Math.max(morph*.75*(1-a),b));
-    /* captions */
-    cap(c1,band(f,1.35,1.6,2.75,3.0)*(1-a),(1-out(p01(f,1.35,1.7)))*26);
-    cap(c2,band(f,1.98,2.2,2.75,3.0)*(1-a),(1-out(p01(f,1.98,2.3)))*26);
-    var c3o=io(p01(f,4.1,4.7))*(1-io(p01(s,.08,.18)));cap(c3,c3o,(1-out(p01(f,4.1,4.8)))*30-p01(s,.08,.18)*40);
-    var so=a*(1-io(p01(s,.60,.72)));O(sw,so);O(scr,so);O(emb,so);
-    if(so>0){var z=lerp(1.16,1,p01(s,.16,.66)),hh=sw._w*ar*z;T(sw,(vw-sw._w*z)/2,vh-hh+(hh-vh)*lerp(.05,.24,p01(s,.16,.66)),z)}
-    cap(c4,band(s,.30,.38,.58,.64),(1-out(p01(s,.30,.40)))*30);
-    var pr=p01(s,.72,.82);cap(c5,io(pr),(1-out(pr))*40);c5.classList.toggle('on',pr>.5);
-    pt=s>.76?Math.min(1.5,pt+dt):s<.7?0:pt;was.style.transform='scaleX('+io(p01(pt,0,.35))+')';price(now,from,to,still?1:p01(pt,.2,1.3));
-    var hr=Hw/1500*391*sc;hit.style.cssText='left:'+(cx-hr)+'px;top:'+(cy-hr)+'px;width:'+2*hr+'px;height:'+2*hr+'px;display:'+(f>3.6?'block':'none');
+    var drive=out(p01(f,0,1.55)),push=io(p01(f,2.45,3.5)),pull=io(p01(f,3.6,4.8)),morph=io(p01(f,3.02,3.5));
+    var w0=285*k/TB,w1=Math.min(vw,vh)*.60/365,w2=Hw/1556,ws=push<1?elerp(w0,w1,push):elerp(w1,w2,pull);
+    var rx=vw<820?vw*.44:vw*.5-CW*.5+307*k,ry=vh*(wide?.62:.55),cx=lerp(rx+(1-drive)*vw*(wide?1.15:1.25),vw*.5,push),cy=lerp(ry,vh*(wide?.40:.415),push);
+    var a=io(p01(s,.10,.34)),b=io(p01(s,.52,.76)),sc=lerp(lerp(1,wide?1.5:1.42,a),wide?.68:.72,b);ws*=sc;cy=lerp(lerp(cy,vh*.38,a),vh*(wide?.255:.29),b);cx=lerp(cx,vw*(wide?.5:.46),a*(1-b));
+    var idle=f<1.25?-1150:f<3?-400:-52;om+=(idle-om)*Math.min(1,dt*(f<3?3:1.05));om-=spin*.26*dt*60;om=cl(om,-1500,1500);th=(th+om*dt)%360;
+    var bl=io(p01(Math.abs(om),420,1100))*.9,ks=ws*TB/285,ca=1-io(p01(f,2.95,3.4));
+    O(cr,ca);O(rw,ca);if(ca>0){var dip=Math.sin(p01(f,1.3,1.95)*Math.PI)*.35;T(cr,cx-307*ks,cy-(589-250)*ks,ks/k,-dip);T(rw,cx+(1276.5-307)*ks-cxw*ws,cy-cyw*ws,ws)}
+    T(wt,cx-cxw*ws,cy-cyw*ws,ws,0,f>0?1:0);O(body,morph);O(hands,morph);O(ty,1-morph);
+    rot.forEach(function(e){e.style.transform='rotate('+th.toFixed(2)+'deg)';O(e,1-bl)});blr.forEach(function(e){O(e,bl)});if(morph>0)clock(hs);
+    O(floor,ca*.9);O(glow,Math.max(morph*.7*(1-a*.5),b));
+    cap(c1,band(f,1.35,1.6,2.75,3.0),(1-out(p01(f,1.35,1.7)))*26);cap(c2,band(f,1.98,2.2,2.75,3.0),(1-out(p01(f,1.98,2.3)))*26);
+    cap(c3,io(p01(f,4.1,4.7))*(1-io(p01(s,.05,.14))),(1-out(p01(f,4.1,4.8)))*30-p01(s,.05,.14)*40);
+    O(q('.veil'),band(s,.2,.32,.50,.6));cap(c4,band(s,.24,.34,.50,.58),(1-out(p01(s,.24,.36)))*30);
+    var pr=p01(s,.70,.82);cap(c5,io(pr),(1-out(pr))*40);c5.classList.toggle('on',pr>.5);
+    pt=s>.74?Math.min(1.5,pt+dt):s<.68?0:pt;was.style.transform='scaleX('+io(p01(pt,0,.35))+')';price(now,from,to,still?1:p01(pt,.2,1.3));
+    var hr=433*ws;hit.style.cssText='left:'+(cx-hr)+'px;top:'+(cy-hr)+'px;width:'+2*hr+'px;height:'+2*hr+'px;display:'+(f>3.6?'block':'none');
+  }}
+}
+function clock(hs){var d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;[h*30,m*6,s*6].forEach(function(a,i){hs[i].setAttribute('transform','rotate('+a.toFixed(2)+')')})}
+function spinner(hit,add){var lx=null;hit.addEventListener('click',function(){add(-900)});hit.addEventListener('pointerdown',function(e){lx=e.clientX});hit.addEventListener('pointermove',function(e){if(lx!=null){add((e.clientX-lx)*9);lx=e.clientX}});['pointerup','pointercancel','pointerleave'].forEach(function(n){hit.addEventListener(n,function(){lx=null})})}
+
+/* 1b. Birds cross a red moon, the moon becomes an eye, the eye blinks and the real watch dial turns inside it */
+function eye(el){
+  var q=function(s){return $(s,el)},moon=q('.moon'),fe=q('.fea'),bd=$$('.bd',el),ey=q('.eye'),l1=q('.l1'),l2=q('.l2'),wt=q('.wt'),rot=q('.rot'),rotb=q('.rotb'),face=q('.face'),wb=q('.wb'),hs=$$('.hand',el),glow=q('.glow'),emb=q('.embs'),gl=q('.gloss'),pup=q('.pup'),veil=q('.veil'),
+  c1=q('.c1'),c2=q('.c2'),c3=q('.c3'),c5=q('.c5'),was=q('.was i'),now=q('.now'),hit=q('.hit'),th=0,om=-60,pt=0,tb=0,wide=false,IW,Hw,from=+now.dataset.from,to=+now.dataset.to,M=JSON.parse(moon.dataset.m);
+  /* start x, start y, speed, size, flap speed, offset */
+  var B=[[-.1,.62,.30,.17,2.6,.02],[-.1,.55,.27,.12,3.1,.10],[-.1,.68,.33,.14,2.9,.16],[-.1,.50,.25,.09,3.5,.24],[-.1,.74,.36,.20,2.3,.30],[-.1,.60,.28,.10,3.3,.40],[-.1,.57,.31,.13,2.8,.52],[-.1,.90,.62,.62,1.9,.80]];
+  function size(){wide=vw>vh;IW=Math.max(vw,vh/1.5*1.04);ey.style.width=moon.style.width=IW+'px';Hw=Math.min(vh*(wide?.57:.61),vw*1.42)}
+  spinner(hit,function(d){om+=d});
+  return{size:size,len:6.1,hold:1.3,frame:function(dt,f,s){
+    var k=IW/1024,push=io(p01(f,3.8,4.7)),pull=io(p01(f,4.6,5.7)),shut=band(f,2.25,2.41,2.49,2.75),on=f>=2.45;
+    l1.style.transform='translate3d(0,'+((shut-1)*101).toFixed(2)+'%,0)';l2.style.transform='translate3d(0,'+((1-shut)*101).toFixed(2)+'%,0)';
+    var a=io(p01(s,.16,.48)),mo=f<1.95?io(p01(f,0,.35)):0,eo=io(p01(f,1.5,1.9))*(1-io(p01(f,4.15,4.65))),cx=vw/2,cy=lerp(lerp(vh*(wide?.46:.43),vh*(wide?.40:.41),pull),vh*(wide?.255:.29),a),
+    ez=lerp(1,1.07,p01(f,1.5,3.8))*elerp(1,2.6,push);
+    /* the moon grows until it is exactly the iris */
+    O(moon,mo);if(mo>0){var mz=elerp(1,288*ez/M[2],io(p01(f,.15,1.8)));T(moon,cx-M[0]*k*mz,cy-M[1]*k*mz,mz)}
+    tb+=dt;var fly=mo*(1-io(p01(f,1.45,1.85))),sp=Math.min(vw,vh*.8),lift=p01(f,.6,1.8)*vh*.10;
+    bd.forEach(function(e,n){var b=B[n],u=(tb*b[2]*.55+b[5])%1,w=b[3]*sp,x=lerp(-w,vw+w*.2,u),y=vh*(b[1]-.42*u)+Math.sin(tb*1.7+n*2)*vh*.008-lift*b[3]*3,c=(tb*b[4]*(n==7?.7:1)+n*.37)%1,fr=c<.5?Math.floor(c*8):Math.floor((1-c)*8),z=w/300;
+      O(e,fly>0?1:0);if(fly>0){e.style.opacity=fly.toFixed(3);T(e,x,y,z,-14);e.firstChild.style.transform='translate3d('+(-25*Math.min(3,fr))+'%,0,0)'}});
+    var ff=p01(f,.1,1.75);O(fe,fly);T(fe,vw*(wide?.56:.60)+Math.sin(ff*7)*vw*.05,lerp(.04,.70,ff)*vh,sp*.00062,lerp(-50,120,ff)+Math.sin(ff*9)*16);
+    O(ey,eo);if(eo>0)T(ey,cx-505*k*ez,cy-752*k*ez,ez);
+    /* the pupil opens around the real dial of the watch */
+    var dil=on?lerp(200,244,out(p01(f,2.45,3.2))):97,w0=dil*.97/391*k*ez,w1=Math.max(Math.min(vw,vh)*.62/300,.75*k),ws=(push<1?elerp(w0,w1,push):elerp(w1,Hw/1500,pull))*lerp(1,wide?.68:.66,a),real=io(p01(f,4.25,4.75));
+    om+=((!on?-60:f<4.6?-400:-46)-om)*Math.min(1,dt*(f<4.6?5:1.3));om-=spin*.26*dt*60;om=cl(om,-1500,1500);th=(th+om*dt)%360;
+    O(wt,on?1:0);if(on){T(wt,cx-404.5*ws,cy-680.5*ws,ws);rot.style.transform='rotate('+th.toFixed(2)+'deg)';O(face,1);O(wb,real);O(rotb,io(p01(Math.abs(om),480,1100))*.95);clock(hs)}
+    O(pup,eo>0&&on?1:0);if(eo>0&&on)T(pup,cx-200*dil*k*ez/180,cy-200*dil*k*ez/180,dil*k*ez/180);
+    var g=IW*.62/300;O(gl,eo*(1-io(p01(f,3.75,4.1)))*.7);T(gl,cx-150*g*ez,cy-150*g*ez,g*ez);
+    O(veil,Math.max(mo*.55,eo*(wide?1:.55)));O(glow,io(p01(f,4.4,5.3))*lerp(.75,1,a));O(emb,io(p01(f,.2,.9))*(1-io(p01(f,4.7,5.7))*.4));
+    cap(c1,band(f,.35,.7,1.35,1.6),(1-out(p01(f,.35,.8)))*26);cap(c2,band(f,1.95,2.2,3.7,3.95),(1-out(p01(f,1.95,2.35)))*26);
+    cap(c3,io(p01(f,5.4,6))*(1-io(p01(s,.06,.18))),(1-out(p01(f,5.4,6.05)))*30-p01(s,.06,.18)*40);
+    var pr=p01(s,.40,.60);cap(c5,io(pr),(1-out(pr))*40);c5.classList.toggle('on',pr>.5);
+    pt=s>.48?Math.min(1.5,pt+dt):s<.38?0:pt;was.style.transform='scaleX('+io(p01(pt,0,.35))+')';price(now,from,to,still?1:p01(pt,.2,1.3));
+    var hr=391*ws;hit.style.cssText='left:'+(cx-hr)+'px;top:'+(cy-hr)+'px;width:'+2*hr+'px;height:'+2*hr+'px;display:'+(f>5.5?'block':'none');
   }}
 }
 
@@ -123,13 +142,13 @@ function titan(el){
   }}
 }
 
-var mk={wheel:wheel,must:must,allen:allen,titan:titan},chs=$$('.ch').map(function(el){var o=mk[el.dataset.k](el);o.el=el;o.f=still?99:0;o.on=0;o.run=0;o.pc=$('.cap.pr',el);return o});
+var mk={car:car,eye:eye,must:must,allen:allen,titan:titan},chs=$$('.ch').map(function(el){var o=mk[el.dataset.k](el);o.el=el;o.f=still?99:0;o.on=0;o.run=0;o.pc=$('.cap.pr',el);return o});
 var bar=$('.bar'),bn=$('.bar .n span'),bp=$('.bar .n b'),ba=$('.bar a'),cur=null;
 function setBar(el){if(cur===el||!el)return;cur=el;bn.textContent=el.dataset.name;bp.textContent=el.dataset.price;$('.bar .n small').textContent=el.dataset.seen.replace('Price seen on ','seen ').replace(/ \d{4}$/,'');ba.href=el.dataset.buy;ba.setAttribute('data-slug',el.dataset.slug)}
 function load(el){if(el._l)return;el._l=1;$$('img[data-src]',el).forEach(function(i){i.src=i.dataset.src;i.removeAttribute('data-src')})}
 function done(l){return l.every(function(i){return i.complete})}
 function ready(el){var n=$$('.stage img[data-need]',el);return done(n.length?n:$$('.stage img',el))}
-function all(c){return c.all||(c.all=done($$('.stage img:not(.sword)',c.el)))}
+function all(c){return c.all||(c.all=done($$('.stage img',c.el)))}
 function resize(){var h=($('.stage')||D.body).clientHeight||innerHeight,w=D.documentElement.clientWidth;if(w===vw&&Math.abs(h-vh)<2)return;vw=w;vh=h;chs.forEach(function(c){c.size()})}
 var last=0,ly=W.pageYOffset,t0=0;
 function loop(t){requestAnimationFrame(loop);var dt=Math.min(.05,(t-last)/1000||0);last=t;if(!t0)t0=t;var y=W.pageYOffset;spin=cl((y-ly),-60,60);ly=y;resize();var own=0;
