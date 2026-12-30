@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Akshay's Picks</title><style>html{background:#000}a{color:#fff}</style>
+<script>
+/* /products/go/?p=wheel or ?p=mustang : half see today's page (a), half see the animated page (b). A browser always gets the same one. */
+(function(){var P={wheel:'mivaan-srr-wheel-dial-watch',mustang:'goboult-mustang-dyno-earbuds'},q=location.search.slice(1).split('&').filter(Boolean),p='wheel';
+q=q.filter(function(x){if(x.indexOf('p=')===0){p=x.slice(2);return false}return x.indexOf('v=')!==0});if(!P[p])p='wheel';
+var k='pk_ab_'+p,v;try{v=localStorage[k]}catch(e){}if(v!=='a'&&v!=='b'){v=Math.random()<.5?'a':'b';try{localStorage[k]=v}catch(e){}}
+location.replace('/products/'+P[p]+(v==='b'?'/show/':'/')+'?'+['v='+v].concat(q).join('&'))})();
+</script></head><body><noscript><a href="/products/">See the picks</a></noscript></body></html>
