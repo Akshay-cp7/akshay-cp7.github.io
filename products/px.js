@@ -11,8 +11,10 @@ fbq('track','PageView');
   var v=(location.search.match(/[?&]v=([ab])(?:&|$)/)||[])[1];
   function once(what){if(!v)return;var k='pk_'+slug+'_'+v+'_'+what;try{if(localStorage[k])return;localStorage[k]=1}catch(e){}fbq('trackCustom','Picks'+v.toUpperCase()+what,{p:slug})}
   once('Seen');
+  /* One named event per product, once per browser, because Meta reports do not show content_ids. */
+  function tap(s){var k='pk_tap_'+s;try{if(localStorage[k])return;localStorage[k]=1}catch(e){}fbq('trackCustom',('Tap_'+s).slice(0,50),{p:s})}
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('a[rel~="sponsored"]'),s=a&&(a.getAttribute('data-slug')||slug);
-    if(s){fbq('track','InitiateCheckout',info(s));once('Tap')}
+    if(s){fbq('track','InitiateCheckout',info(s));once('Tap');tap(s)}
   },true);
 })();
